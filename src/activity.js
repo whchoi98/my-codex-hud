@@ -55,7 +55,7 @@ function startTool(state, id, name, args, now, input, activate = true) {
     tool = { id, name, target: targetFor(name, args, input), status: 'running', startedAt: now, endedAt: null };
     state.tools.push(tool);
     const skillReads = skillsForTool(name, args, state.session.cwd);
-    if (skillReads.names.length) internals(state).set(id, { skillReads });
+    if (skillReads.skills.length || skillReads.instructionReads) internals(state).set(id, { skillReads });
     while (state.tools.length > MAX_TOOLS) {
       const index = state.tools.findIndex(item => item.status !== 'running');
       const [removed] = state.tools.splice(index < 0 ? 0 : index, 1);

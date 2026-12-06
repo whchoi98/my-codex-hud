@@ -146,18 +146,19 @@ test('native launch adds the Codex screen option once without treating option va
 
 test('real PTYs display Codex above the full HUD and preserve the footer through child clears and resize', async t => {
   const f = await fixture(t);
-  await until(() => screenLines(f.terminal).some(line => line.includes('컨텍스트')), 'HUD never displayed');
+  const rows = () => screenLines(f.terminal);
+  const modelRow = () => rows().findIndex(line => line.includes('gpt-inline-test'));
+  const childHeight = () => Number(/^(?:READY|RESIZED) \d+x(\d+)$/.exec(rows()[0])?.[1]);
+  await untilFrame(f.terminal, () => modelRow() === childHeight() + 1 && rows().some(line => /컨텍스트.*10%/.test(line)), 'HUD never displayed');
   assert.equal(f.terminal.modes.mouseTrackingMode, 'none');
-  assert.equal(screenLines(f.terminal)[0], 'READY 80x16');
-  assert.match(screenLines(f.terminal)[17], /gpt-inline-test/);
-  assert.match(screenLines(f.terminal)[18], /컨텍스트.*10/);
+  const originalHeight = childHeight();
   f.child.write('c');
-  await until(() => screenLines(f.terminal)[15] === 'CHILD BOTTOM', 'child cursor update not rendered');
-  assert.match(screenLines(f.terminal)[17], /gpt-inline-test/);
+  await until(() => rows()[originalHeight - 1] === 'CHILD BOTTOM', 'child cursor update not rendered');
+  assert.equal(modelRow(), originalHeight + 1);
   f.terminal.resize(60, 30);
   f.child.resize(60, 30);
-  await until(() => screenLines(f.terminal)[0] === 'RESIZED 60x22', 'PTY did not receive reduced resize');
-  assert.match(screenLines(f.terminal)[23], /gpt-inline-test/);
+  await untilFrame(f.terminal, () => /^RESIZED 60x/.test(rows()[0]) && modelRow() === childHeight() + 1,
+    'PTY size does not match the space above the resized HUD');
   f.child.write('q');
   assert.equal((await f.exited).exitCode, 0);
   await f.flush();
@@ -166,9 +167,30 @@ test('real PTYs display Codex above the full HUD and preserve the footer through
   assert.doesNotMatch(f.output(), /\x1b\[\?1049[hl]/);
 });
 
+test('an applied model-only or effort-only change repaints the mounted HUD without another turn', async t => {
+  const f = await fixture(t);
+  const rollout = join(f.settings.codexHome, 'sessions', 'rollout-inline-test.jsonl');
+  const header = () => screenLines(f.terminal).find(line => line.startsWith('[gpt-'));
+  const append = payload => appendFile(rollout, `${JSON.stringify({
+    type: 'event_msg', timestamp: new Date().toISOString(), payload,
+  })}\n`);
+  await until(() => header()?.includes('gpt-inline-test ◕ high'), 'initial header missing');
+  await append({ type: 'task_complete' });
+  await append({ type: 'thread_settings_applied', thread_id: '11111111-1111-7111-8111-111111111111',
+    thread_settings: { model: 'gpt-switched' } });
+  await until(() => header()?.includes('gpt-switched ◕ high'), 'model change was not painted');
+  await append({ type: 'thread_settings_applied', thread_id: '11111111-1111-7111-8111-111111111111',
+    thread_settings: { reasoning_effort: 'xhigh' } });
+  await until(() => header()?.includes('gpt-switched ● xhigh'), 'effort change was not painted');
+  f.child.write('q');
+  assert.equal((await f.exited).exitCode, 0);
+});
+
 test('parallel agents resize the Codex PTY while loaded skills stay on one row below tools', async t => {
   const f = await fixture(t);
+  const hudStart = () => screenLines(f.terminal).findIndex(line => line.includes('gpt-inline-test'));
   await until(() => screenLines(f.terminal).some(line => line.includes('컨텍스트')), 'HUD never displayed');
+  const initialHeight = hudStart() - 1;
   const agents = ['Ada', 'Lin', 'Max'].map((name, index) => ({
     timestamp: new Date().toISOString(), type: 'event_msg',
     payload: { type: 'collab_agent_spawn_end', new_thread_id: `agent-${index}`,
@@ -184,14 +206,16 @@ test('parallel agents resize the Codex PTY while loaded skills stay on one row b
     agents.map(value => JSON.stringify(value)).join('\n') + '\n');
   await until(() => ['Ada', 'Lin', 'Max'].every(name => screenLines(f.terminal).some(line => line.includes(name))),
     'not all parallel agents appeared');
-  await until(async () => (await f.records()).some(event => event.type === 'resize' && event.rows === 12),
+  const busyHeight = hudStart() - 1;
+  assert.ok(busyHeight < initialHeight);
+  await until(async () => (await f.records()).some(event => event.type === 'resize' && event.rows === busyHeight),
     'Codex did not receive the reduced PTY height');
   assert.match(screenLines(f.terminal).join('\n'), /3 실행 중/);
   assert.match(screenLines(f.terminal).join('\n'), /auto-review \(on-request\)/);
   assert.match(screenLines(f.terminal).join('\n'), /brainstorming/);
   const rows = screenLines(f.terminal);
   const toolRow = rows.findIndex(line => /^도구 /.test(line));
-  assert.match(rows[toolRow + 1], /^로드한 스킬 1 · brainstorming/);
+  assert.match(rows[toolRow + 1], /^로드한 스킬 \(1\): brainstorming/);
   assert.doesNotMatch(screenLines(f.terminal).join('\n'), /PRIVATE_SKILL_BODY/);
   f.terminal.resize(60, 12);
   f.child.resize(60, 12);
@@ -209,7 +233,9 @@ test('parallel agents resize the Codex PTY while loaded skills stay on one row b
   }) + '\n');
   f.terminal.resize(80, 24);
   f.child.resize(80, 24);
-  await until(() => screenLines(f.terminal)[0] === 'RESIZED 80x16',
+  await untilFrame(f.terminal, () => hudStart() - 1 > busyHeight
+    && screenLines(f.terminal)[0] === `RESIZED 80x${hudStart() - 1}`
+    && !screenLines(f.terminal).some(line => line.includes('에이전트')),
     'Codex did not reclaim space after agents finished');
   assert.doesNotMatch(screenLines(f.terminal).join('\n'), /에이전트|Ada|Lin|Max/);
   await appendFile(join(f.settings.codexHome, 'sessions', 'rollout-inline-test.jsonl'), JSON.stringify({

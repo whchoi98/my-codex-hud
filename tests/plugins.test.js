@@ -22,6 +22,7 @@ test('successful plugin skill reads expose name, marketplace and version without
     lastReadAt: Date.parse(stamp),
   }]);
   assert.deepEqual(state.skills.map(skill => skill.name), ['review']);
+  assert.equal(state.skills[0].plugin, 'review-kit');
   assert.doesNotMatch(JSON.stringify(state), /PRIVATE_PLUGIN_INSTRUCTIONS/);
   assert.doesNotMatch(JSON.stringify(state.plugins), /\/home|SKILL\.md/);
 });

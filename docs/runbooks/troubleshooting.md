@@ -84,6 +84,7 @@ from the parent shell's activation state.
 | Usage limits are absent or stale | Limits are the last recorded session snapshot. HUD does not query the account service or estimate streaming usage. |
 | Characters render incorrectly | Try `--ascii --no-color` and check the terminal's Korean/emoji font widths. |
 | Fields disappear after a Codex update | Rollout JSONL is an internal format. Unknown records are ignored; inspect `status --json` diagnostics for malformed or oversized lines. |
+| The model or effort still shows its old value | Check `codex-hud --version` (0.9.0 or later) and restart an already running HUD. Compare `session.model` and `session.effort` in `status --session <UUID> --json`. The HUD refreshes when the selected thread records applied settings; clients that only record turn context need another turn. |
 
 The initial parser compatibility checks used Codex CLI 0.153.4 logs and protocol
 source; the [0.7.0 checks](../verification-0.7.0.md) also record the CLI used for
@@ -178,6 +179,7 @@ command codex
 | 사용 한도가 없거나 오래된 값입니다. | 한도는 해당 세션의 마지막 기록입니다. HUD는 계정 서비스를 조회하거나 스트리밍 사용량을 추정하지 않습니다. |
 | 문자가 깨집니다. | `--ascii --no-color`를 사용하고 터미널의 한글·이모지 글꼴 너비를 확인합니다. |
 | Codex 업데이트 이후 항목이 사라졌습니다. | Rollout JSONL은 내부 형식입니다. 알 수 없는 기록은 무시하며, `status --json`의 diagnostics에서 손상·초과 크기 줄을 확인합니다. |
+| 바꾼 모델이나 effort가 이전 값으로 남습니다. | `codex-hud --version`이 0.9.0 이상인지 확인하고, 이미 실행 중이던 HUD는 다시 시작합니다. `status --session <UUID> --json`의 `session.model`과 `session.effort`를 확인하세요. 선택한 스레드가 설정 변경을 기록하면 다음 갱신에 보입니다. 턴 컨텍스트만 기록하는 클라이언트에서는 다음 턴이 필요합니다. |
 
 최초 파서 호환성 검사는 Codex CLI 0.153.4의 로그와 프로토콜 소스를 사용했습니다.
 [0.7.0 검증](../verification-0.7.0.md)에는 설치·진단에 사용한 CLI도 기록되어 있습니다.

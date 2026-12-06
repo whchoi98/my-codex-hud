@@ -69,6 +69,8 @@ test('offline demo renders a real HUD and can produce a parseable JSON snapshot'
   const state = JSON.parse(stdout);
   assert.equal(state.context.percent, 42);
   assert.equal(state.plan.length, 3);
+  assert.equal(state.lastTurn.outputTokens / (state.lastTurn.durationMs / 1000), 88.5);
+  assert.match(plain.stdout, /Host RAM|호스트 RAM/);
 });
 
 test('status consumes an actual local rollout and emits only normalized metadata', async t => {
@@ -85,6 +87,7 @@ test('status consumes an actual local rollout and emits only normalized metadata
   const state = JSON.parse(stdout);
   assert.equal(state.context.percent, 10);
   assert.equal(state.tokens.total, 9000);
+  assert.ok(state.hostMemory.totalBytes > 0 && state.hostMemory.usedBytes <= state.hostMemory.totalBytes);
   assert.equal(state.session.approvalPolicy, 'on-request');
   assert.equal(state.session.approvalsReviewer, 'auto_review');
   assert.deepEqual(state.skills.map(skill => skill.name), ['brainstorming']);
@@ -92,7 +95,7 @@ test('status consumes an actual local rollout and emits only normalized metadata
   assert.doesNotMatch(stdout, /PRIVATE_SKILL_BODY/);
   const plain = await run(['status', '--session', path, '--language', 'ko', '--no-color'], settings);
   assert.match(plain.stdout, /승인 auto-review \(on-request\)/);
-  assert.match(plain.stdout, /^로드한 스킬 1 · brainstorming$/m);
+  assert.match(plain.stdout, /^로드한 스킬 \(1\): brainstorming$/m);
   assert.doesNotMatch(plain.stdout, /PRIVATE_/);
 });
 

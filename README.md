@@ -1,6 +1,6 @@
 # Codex HUD
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![Build: CI configured](https://img.shields.io/badge/build-CI_configured-blue)](#testing) [![Version: 0.8.0](https://img.shields.io/badge/version-0.8.0-blue)](package.json) [![English](https://img.shields.io/badge/lang-English-blue)](#english) [![한국어](https://img.shields.io/badge/lang-%ED%95%9C%EA%B5%AD%EC%96%B4-red)](#한국어)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![Build: CI configured](https://img.shields.io/badge/build-CI_configured-blue)](#testing) [![Version: 0.9.0](https://img.shields.io/badge/version-0.9.0-blue)](package.json) [![English](https://img.shields.io/badge/lang-English-blue)](#english) [![한국어](https://img.shields.io/badge/lang-%ED%95%9C%EA%B5%AD%EC%96%B4-red)](#한국어)
 
 A live terminal HUD for Codex CLI, powered by local session logs. / 로컬 세션 기록으로 Codex CLI의 작업 상태를 실시간 표시하는 터미널 HUD입니다.
 
@@ -12,15 +12,15 @@ A live terminal HUD for Codex CLI, powered by local session logs. / 로컬 세�
 
 Monitor Codex CLI's model, context, usage and activity from local rollout JSONL files without making account API requests. Run Codex above a fixed HUD, or watch an existing session from another terminal.
 
-![Codex HUD displayed below Codex CLI](my-codex-hud.png)
+![Full HUD showing model, usage, resources, tools, skills and the last turn](docs/images/full-hud-en.png)
 
-The screenshot shows an example session; explore architecture, operations and verification records in the [documentation index](docs/README.md).
+The preview uses offline demo data. Run `codex-hud demo --preset full --width 140 --no-color` to try it. The [earlier live screenshot](my-codex-hud.png) shows how the HUD sits below Codex. See the [documentation index](docs/README.md) for architecture, operations and verification.
 
 ## Features
 
 - **Single-terminal display** — Keep the HUD below Codex, use native scrollback and text selection, and choose captured mouse scrolling or tmux when needed.
-- **Session insight** — Show model/reasoning and approval settings, context usage, recorded usage limits, token totals, elapsed time and optional Git status.
-- **Activity tracking** — Track tools, observed skill/plugin reads, running agents and plans. Hide completed agents and keep skill names on one clipped line.
+- **Session insight** — Follow the selected model and reasoning effort, including changes between turns. See the CLI version, context, recorded limits, input cache hit rate, host RAM and last reply time.
+- **Activity tracking** — Group tool calls by name and status, show plugin-qualified skill names on one line, and follow running agents and the current plan.
 - **Scoped installation and updates** — Install for a user or project, preserve existing paths and shell settings during updates, and reject unintended downgrades.
 - **Diagnostics and controls** — Check real PTY startup and macOS helper permissions; select three presets, English/Korean output and live keyboard controls.
 
@@ -120,7 +120,7 @@ Choose the command for your workflow:
 ```bash
 # Show the installed version.
 codex-hud --version
-# Expected output: 0.8.0
+# Expected output: 0.9.0
 
 # Preview a Korean HUD without a saved session.
 codex-hud demo --language ko --no-color
@@ -150,7 +150,9 @@ Use the terminal wheel and drag selection by default. Add `--mouse` for captured
 
 Frozen selection delays native-history transfers in a bounded 5,000-row queue. Resume painting before Codex exits if pending output must remain in terminal history.
 
-Choose `full`, `essential` or `minimal` with `--preset`. The full activity order is tools, loaded skills, plugins, running agents and plan. Skills occupy one clipped line; agent sections disappear when no agents are running. Skill/plugin lists describe successful document reads in this session, not an inventory of all installed components.
+Choose `full`, `essential` or `minimal` with `--preset`. In `full`, the header shows the model, reasoning effort, project, CLI version and elapsed time. Tools appear as `✓ read_file ×2`, followed by loaded skills, plugins, running agents and plan. Counts cover the most recent retained calls (up to 100). Skills occupy one clipped line; a successful plugin skill read appears as `plugin:skill`. Agents disappear when none are running.
+
+The footer separates cumulative tokens from the last completed turn and shows the local start time, age of the last assistant reply and approval mode. `tok/s` is the last completed turn's average output over wall time, including tool waits. Host RAM is measured where the HUD runs. When the rollout supplies evidence, the resource line also shows successful `AGENTS.md` reads, ready MCP servers, finished hook runs and personality. Costs and cache expiry are not inferred.
 
 Automatic session selection normally matches the exact project directory and excludes child/internal sessions. `start -- --worktree` also follows roots of other worktrees registered to the same Git repository, with a fresh-session cutoff, including `fork <UUID> --worktree`. Both inline and tmux support this. For standalone `watch`, `status` or `doctor`, opt in with `--worktrees`; Git is needed for that discovery even with `--no-git`.
 
@@ -220,7 +222,8 @@ my-codex-hud/
 │   ├── cli.js                       # Commands and options
 │   ├── sessions.js                  # Session discovery
 │   ├── transcript.js                # Incremental JSONL reading
-│   ├── state.js                     # Normalized session state
+│   ├── state.js                     # Session settings, turn timing and usage
+│   ├── host-memory.js               # Local host RAM sample
 │   ├── activity.js                  # Tools, agents and plans
 │   ├── skills.js                    # Observed skill/plugin reads
 │   ├── watch.js                     # Standalone polling
@@ -276,7 +279,7 @@ The coverage command reports only the selected rendering tests. The [0.7.0 verif
 
 Reuse valid runtime results for documentation-only changes when code, dependencies and test settings are unchanged. Verify document links, screenshots and packaged content instead of repeating full suites solely for a commit. Follow [CONTRIBUTING.md](CONTRIBUTING.md) and the [release runbook](docs/runbooks/release.md) for required checks.
 
-Read the [0.8.0 verification record](docs/verification-0.8.0.md) for current Node 22/24 and worktree checks. The [0.7.0 record](docs/verification-0.7.0.md) preserves earlier installation/update trials and the user's Mac confirmation. The automated tests do not operate a VS Code GUI.
+The [0.9.0 verification record](docs/verification-0.9.0.md) covers idle model/effort changes, PTY rendering and both supported Node versions. The [0.8.0 record](docs/verification-0.8.0.md) covers worktrees, and the [0.7.0 record](docs/verification-0.7.0.md) preserves earlier installation/update trials and the user's Mac confirmation. The automated tests do not operate a VS Code GUI.
 
 ## API Documentation
 
@@ -291,7 +294,7 @@ codex-hud doctor --json
 
 | Output | Contract |
 | --- | --- |
-| `status --json` | Session, context, token, activity and Git metadata; `null` when no session is selected |
+| `status --json` | Session settings and reply time, context, cumulative tokens, `lastTurn`, `hostMemory`, `environment`, activity and Git metadata; `null` when no session is selected |
 | `doctor --json` | Running HUD version/path, installation settings, plugin/bundle comparison, terminal context and PTY results |
 | `install.py --status` | Selected prefix, installed/bundled versions and saved configuration without installation |
 
@@ -331,15 +334,15 @@ This is an independent project, not an official OpenAI or Anthropic product. Rea
 
 계정 API 요청 없이 로컬 rollout JSONL 파일에서 Codex CLI의 모델·컨텍스트·사용량·활동 정보를 확인합니다. Codex 아래에 HUD를 고정하거나 별도 터미널에서 기존 세션을 모니터링합니다.
 
-![Codex CLI 아래에 표시된 Codex HUD](my-codex-hud.png)
+![모델·사용량·자원·도구·스킬·마지막 턴을 보여 주는 full HUD](docs/images/full-hud-ko.png)
 
-스크린샷은 한 세션의 예시이며, 아키텍처·운영·검증 자료는 [문서 목차](docs/README.md)에서 확인합니다.
+미리보기는 오프라인 데모 데이터를 사용합니다. `codex-hud demo --preset full --width 140 --no-color`로 직접 실행하거나, [이전 버전의 실제 화면](my-codex-hud.png)에서 Codex 아래에 HUD가 배치되는 모습을 확인하세요. 아키텍처·운영·검증 자료는 [문서 목차](docs/README.md)에서 확인합니다.
 
 ## 주요 기능
 
 - **한 터미널 화면 구성** — Codex 아래에 HUD를 표시하고 기본 스크롤백·드래그 선택을 사용합니다. 필요하면 마우스 캡처나 tmux 방식을 선택합니다.
-- **세션 상태 확인** — 모델·추론·승인 설정, 컨텍스트 사용률, 기록된 사용 한도, 누적 토큰, 경과 시간과 선택적 Git 상태를 표시합니다.
-- **활동 추적** — 도구, 관측한 스킬·플러그인 읽기, 실행 중인 에이전트와 계획을 추적합니다. 완료된 에이전트는 숨기고 스킬 이름은 너비에 맞춘 한 줄로 표시합니다.
+- **세션 상태 확인** — 턴 사이에 바꾼 모델과 추론 강도도 화면에 반영합니다. CLI 버전, 컨텍스트, 기록된 사용 한도, 입력 토큰 캐시 적중률, 호스트 RAM과 마지막 응답 시각을 확인할 수 있습니다.
+- **활동 추적** — 도구는 이름·상태별 횟수로 묶고, 스킬은 소속 플러그인과 함께 한 줄에 표시합니다. 실행 중인 에이전트와 현재 계획도 볼 수 있습니다.
 - **범위별 설치와 업데이트** — 사용자 또는 프로젝트 범위로 설치하고, 기존 경로·셸 설정을 보존하며 업데이트합니다. 의도하지 않은 다운그레이드는 차단합니다.
 - **진단과 실행 중 제어** — 실제 PTY 시작과 macOS helper 권한을 확인합니다. 세 가지 표시 모드, 한글·영문 출력과 실행 중 단축키를 제공합니다.
 
@@ -439,7 +442,7 @@ codex-hud doctor
 ```bash
 # 설치된 버전을 확인합니다.
 codex-hud --version
-# 예상 출력: 0.8.0
+# 예상 출력: 0.9.0
 
 # 저장된 세션 없이 한글 HUD를 미리 봅니다.
 codex-hud demo --language ko --no-color
@@ -469,7 +472,9 @@ codex-hud setup
 
 선택 모드로 화면을 고정하면 실제 터미널 기록 전달도 최대 5,000행의 대기열에서 기다립니다. 아직 전달하지 않은 출력을 기록에 남기려면 Codex가 종료되기 전에 화면 갱신을 재개합니다.
 
-`--preset`으로 `full`, `essential`, `minimal`을 선택합니다. Full 활동 순서는 도구, 로드한 스킬, 플러그인, 실행 중인 에이전트, 계획입니다. 스킬은 너비에 맞춘 한 줄로 표시하고, 실행 중인 에이전트가 없으면 에이전트 영역을 생략합니다. 스킬·플러그인 목록은 이 세션에서 성공한 문서 읽기 이력을 나타내며, 설치된 전체 구성요소 목록은 아닙니다.
+`--preset`으로 `full`, `essential`, `minimal`을 선택합니다. `full` 상단에는 모델·추론 강도, 프로젝트, CLI 버전과 경과 시간이 나옵니다. 도구는 `✓ read_file ×2`처럼 표시하며, 보관 중인 최근 호출 최대 100개를 집계합니다. 그 아래에는 로드한 스킬, 플러그인, 실행 중인 에이전트, 계획이 순서대로 나옵니다. 스킬은 너비에 맞춘 한 줄에 표시하며, 플러그인 스킬을 읽으면 `플러그인:스킬`로 구분합니다. 실행 중인 에이전트가 없으면 해당 영역은 사라집니다.
+
+하단에서는 세션 누적 토큰과 마지막으로 완료한 턴의 토큰을 구분합니다. 시작 시각은 현지 시간으로 표시하며, 마지막 응답 이후 경과 시간과 승인 모드도 함께 표시합니다. `tok/s`는 마지막 완료 턴의 출력 토큰을 도구 대기를 포함한 턴 소요 시간으로 나눈 값입니다. RAM은 HUD를 실행하는 호스트에서 측정합니다. 기록에 근거가 있으면 `AGENTS.md` 읽기 횟수, 준비된 MCP 서버 수, 종료된 훅 실행 횟수와 응답 스타일도 표시합니다. 비용과 캐시 만료 시각은 추정하지 않습니다.
 
 일반적인 자동 세션 선택은 프로젝트 디렉터리가 정확히 일치해야 하며, 자식·내부 세션은 제외합니다. `start -- --worktree`는 같은 Git 저장소에 등록된 다른 작업 트리의 루트도 따라가며, 실행 이후 생성된 세션만 선택합니다. `fork <UUID> --worktree`와 inline·tmux 모두 같은 규칙을 적용합니다. 별도 `watch`, `status`, `doctor`에서는 `--worktrees`로 켭니다. 이 탐색에는 `--no-git`을 사용해도 Git이 필요합니다.
 
@@ -539,7 +544,8 @@ my-codex-hud/
 │   ├── cli.js                       # 명령과 옵션
 │   ├── sessions.js                  # 세션 탐색
 │   ├── transcript.js                # JSONL 증분 읽기
-│   ├── state.js                     # 정규화한 세션 상태
+│   ├── state.js                     # 세션 설정, 턴 시간과 사용량
+│   ├── host-memory.js               # 로컬 호스트 RAM 측정
 │   ├── activity.js                  # 도구·에이전트·계획
 │   ├── skills.js                    # 관측한 스킬·플러그인 읽기
 │   ├── watch.js                     # 별도 터미널 갱신
@@ -595,7 +601,7 @@ npm run package:plugin
 
 문서만 바꾼 경우 코드·의존성·테스트 설정이 같으면 유효한 기존 실행 검증 결과를 재사용합니다. 커밋만을 이유로 전체 테스트를 반복하기보다 문서 링크·스크린샷·배포 내용을 확인합니다. 필수 검증은 [CONTRIBUTING.md](CONTRIBUTING.md)와 [릴리스 런북](docs/runbooks/release.md)을 따릅니다.
 
-현재 Node 22/24와 작업 트리 검증은 [0.8.0 검증 기록](docs/verification-0.8.0.md)을 참고합니다. 과거 설치·업데이트 시험과 Mac 사용자 확인은 [0.7.0 기록](docs/verification-0.7.0.md)에 보존했습니다. 자동 테스트는 VS Code GUI를 조작하지 않습니다.
+[0.9.0 검증 기록](docs/verification-0.9.0.md)에는 대기 중 모델·effort 변경, PTY 화면, Node 22/24 테스트 결과가 있습니다. 작업 트리는 [0.8.0 기록](docs/verification-0.8.0.md), 과거 설치·업데이트와 Mac 사용자 확인은 [0.7.0 기록](docs/verification-0.7.0.md)에서 볼 수 있습니다. 자동 테스트는 VS Code GUI를 조작하지 않습니다.
 
 ## API 문서
 
@@ -610,7 +616,7 @@ codex-hud doctor --json
 
 | 출력 | 계약 |
 | --- | --- |
-| `status --json` | 세션·컨텍스트·토큰·활동·Git 메타데이터이며, 선택한 세션이 없으면 `null`입니다. |
+| `status --json` | 세션 설정·응답 시각, 컨텍스트, 누적 토큰, `lastTurn`, `hostMemory`, `environment`, 활동과 Git 정보입니다. 선택한 세션이 없으면 `null`입니다. |
 | `doctor --json` | 실행 중인 HUD 버전·경로, 설치 설정, 플러그인·동봉 버전 비교, 터미널 정보와 PTY 결과입니다. |
 | `install.py --status` | 설치 없이 선택한 prefix의 설치·동봉 버전과 저장된 설정을 확인합니다. |
 

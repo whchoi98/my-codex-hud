@@ -148,10 +148,37 @@ test('truncation budgets its suffix and never splits CJK or emoji graphemes', ()
   assert.equal(truncateText('abcdef', 4, '\x1b[31m..'), 'ab..');
 });
 
+test('full status lines distinguish cached input, host memory, completed turn speed and reply age', () => {
+  const state = sessionState();
+  state.hostMemory = { usedBytes: 6 * 2 ** 30, totalBytes: 16 * 2 ** 30 };
+  state.session.lastReplyAt = NOW - 2000;
+  state.lastTurn = { totalTokens: 12_000, outputTokens: 177, durationMs: 2000 };
+  state.tools.push({ name: 'read_file', status: 'completed' });
+  state.skills = [{ name: 'review', plugin: 'review-kit' }];
+  const output = renderHud(state, plainOptions);
+  assert.match(output, /^\[gpt-5-codex ◕ high\] │/);
+  assert.match(output, /Codex v0\.153\.4/);
+  assert.match(output, /88\.5 tok\/s/);
+  assert.match(output, /Cache hit 47\.1%/);
+  assert.match(output, /Host RAM .*6\/16 GiB \(37\.5%\)/);
+  assert.match(output, /Started \d{4}-\d{2}-\d{2} \d{2}:\d{2}/);
+  assert.match(output, /Last reply 2s ago/);
+  assert.match(output, /Last turn 12k/);
+  assert.match(output, /✓ read_file ×2/);
+  assert.match(output, /Tools .*\nLoaded skills \(1\): review-kit:review/);
+  assert.ok(output.indexOf('Plan 1/3') < output.indexOf('Started '));
+  assert.match(lines(output).at(-1), /working.*Approval/);
+  assert.doesNotMatch(output, /Alt\+L/);
+  assert.match(lines(renderHud(state, { ...plainOptions, interactive: true })).at(-1), /Alt\+L.*Alt\+M/);
+  state.tokens.input = 0;
+  state.lastTurn.durationMs = 0;
+  const missing = renderHud(state, plainOptions);
+  assert.doesNotMatch(missing, /tok\/s|Cache hit [\d.]+%|Infinity|NaN/);
+});
+
 test('full HUD separates context from cumulative totals and shows activity', () => {
   const output = renderHud(sessionState(), plainOptions);
-  assert.equal(lines(output).length, 8);
-  assert.match(lines(output)[0], /gpt-5-codex.*high.*my-codex-hud.*feature\/hud.*working/);
+  assert.match(lines(output)[0], /gpt-5-codex.*high.*my-codex-hud.*feature\/hud.*Codex v0\.153\.4/);
   assert.match(lines(output)[0], /\*.*↑2.*↓1/);
   assert.match(output, /Context [^\n]*25%[^\n]*25k[^\n]*100k/);
   assert.match(output, /Tokens [^\n]*900k/);
@@ -161,7 +188,7 @@ test('full HUD separates context from cumulative totals and shows activity', () 
   assert.match(output, /reason 10k/);
   assert.match(output, /12m 34s/);
   assert.match(output, /compactions 2/);
-  assert.match(output, /Tools [^\n]*1 running[^\n]*1 done[^\n]*1 error/);
+  assert.match(output, /Tools [^\n]*▶ exec_command ×1[^\n]*✓ read_file ×1[^\n]*! apply_patch ×1/);
   assert.match(output, /exec_command[^\n]*src\/render\.js/);
   assert.match(output, /^Agents 1 running$/m);
   assert.match(output, /running[^\n]*scout \(reviewer\)/);
@@ -170,37 +197,50 @@ test('full HUD separates context from cumulative totals and shows activity', () 
   assert.doesNotMatch(output, /\x1b|undefined|null|NaN|Infinity/);
 });
 
+test('full keeps a changed effort visible beside a long model name on narrow terminals', () => {
+  const state = sessionState();
+  state.session.model = 'custom-provider/' + 'a-long-model-name-'.repeat(3);
+  for (const [effort, mark] of [['low', '◔'], ['medium', '◑'], ['xhigh', '●']]) {
+    state.session.effort = effort;
+    const line = lines(renderHud(state, { ...plainOptions, width: 40 }))[0];
+    assert.ok(line.startsWith('[custom-provider/'));
+    assert.ok(line.endsWith(`${mark} ${effort}]`), line);
+    assert.ok(displayWidth(line) <= 40);
+  }
+});
+
 test('every preset shows reported approval mode without confusing never with auto-review', () => {
   const state = sessionState();
   for (const preset of ['full', 'essential', 'minimal']) {
     for (const language of ['en', 'ko']) {
       const options = { ...plainOptions, preset, language, width: 220 };
+      const approvalLine = () => lines(renderHud(state, options)).at(preset === 'full' ? -1 : 0);
       state.session.approvalPolicy = 'on-request';
       state.session.approvalsReviewer = 'auto_review';
-      assert.match(lines(renderHud(state, options))[0], /auto-review \(on-request\)/);
+      assert.match(approvalLine(), /auto-review \(on-request\)/);
       state.session.approvalsReviewer = 'user';
-      assert.match(lines(renderHud(state, options))[0], /user \(on-request\)/);
+      assert.match(approvalLine(), /user \(on-request\)/);
       state.session.approvalsReviewer = 'guardian_subagent';
-      assert.match(lines(renderHud(state, options))[0], /auto-review \(on-request\)/);
+      assert.match(approvalLine(), /auto-review \(on-request\)/);
       state.session.approvalPolicy = 'never';
-      const never = lines(renderHud(state, options))[0];
+      const never = approvalLine();
       assert.match(never, /never/);
       assert.doesNotMatch(never, /auto-review/);
       state.session.approvalsReviewer = null;
       state.session.approvalPolicy = 'untrusted';
-      assert.match(lines(renderHud(state, options))[0], /untrusted/);
+      assert.match(approvalLine(), /untrusted/);
       state.session.approvalPolicy = null;
-      assert.match(lines(renderHud(state, options))[0], /(?:Approval|승인) —/);
+      assert.match(approvalLine(), /(?:Approval|승인) —/);
     }
   }
 });
 
-test('approval mode remains visible before project details at typical terminal widths', () => {
+test('long project details do not clip the full approval footer at typical terminal widths', () => {
   const state = sessionState();
   state.session.approvalPolicy = 'on-request';
   state.session.approvalsReviewer = 'auto_review';
   for (const language of ['en', 'ko']) {
-    const line = lines(renderHud(state, { ...plainOptions, language, width: 80 }))[0];
+    const line = lines(renderHud(state, { ...plainOptions, language, width: 80 })).at(-1);
     assert.match(line, /auto-review \(on-request\)/);
     assert.ok(displayWidth(line) <= 80);
   }
@@ -213,8 +253,8 @@ test('full lists loaded skills on one row directly below tools while compact pre
     const output = renderHud(state, { ...plainOptions, language });
     const rows = lines(output);
     const toolRow = rows.findIndex(line => /^(?:Tools|도구) /.test(line));
-    assert.match(rows[toolRow + 1], /^(?:Loaded skills|로드한 스킬) 2[^\n]*test-driven-development, brainstorming$/);
-    assert.equal(rows.length, 9);
+    assert.match(rows[toolRow + 1], /^(?:Loaded skills|로드한 스킬) \(2\): test-driven-development, brainstorming$/);
+    assert.equal(rows.filter(line => line.includes('brainstorming')).length, 1);
     const essential = renderHud(state, { ...plainOptions, language, preset: 'essential' });
     assert.ok(lines(essential).length <= 5);
     assert.match(essential, /(?:Skills|스킬) 2/);
@@ -258,7 +298,7 @@ test('full lists used plugin versions and marketplaces while compact presets kee
 
 test('usage windows use reported lengths, percentages, and Unix-second reset times', () => {
   const output = renderHud(sessionState(), plainOptions);
-  const usage = lines(output).find((line) => line.startsWith('Usage '));
+  const usage = lines(output).find((line) => line.includes('Usage '));
   assert.match(usage, /90m 12\.5%[^\n]*reset 1h 30m/);
   assert.match(usage, /2d 0%[^\n]*reset 30s/);
   assert.doesNotMatch(usage, /5h|7d/);
@@ -319,6 +359,9 @@ test('duration uses the supplied clock and stops at a terminal session status', 
   assert.match(renderHud(state, { ...plainOptions, now: NOW + 1000 }), /Session 12m 35s/);
   state.session.status = 'complete';
   assert.match(renderHud(state, { ...plainOptions, now: NOW + 100_000 }), /Session 12m 24s/);
+  state.session.endedAt = state.session.updatedAt;
+  state.session.updatedAt = NOW + 2000; // A later, idle model change.
+  assert.match(renderHud(state, plainOptions), /Session 12m 24s/);
   state.session.status = 'interrupted';
   assert.match(renderHud(state, { ...plainOptions, now: NOW + 100_000 }), /Session 12m 24s/);
 
@@ -353,7 +396,7 @@ test('Git details distinguish changes, a clean tree, missing data and an explici
 });
 
 test('compact presets stay bounded while full includes individual agents', () => {
-  for (const [preset, maximum] of [['full', 8], ['essential', 5], ['minimal', 2]]) {
+  for (const [preset, maximum] of [['full', 9], ['essential', 5], ['minimal', 2]]) {
     const output = renderHud(sessionState(), { ...plainOptions, preset });
     assert.ok(lines(output).length <= maximum, preset);
     assert.match(output, /gpt-5-codex/);
@@ -456,7 +499,7 @@ test('empty optional activity rows disappear, completed plans remain meaningful'
   state.agents = [];
   state.plan = [];
   const output = renderHud(state, plainOptions);
-  assert.ok(lines(output).length <= 4);
+  assert.ok(lines(output).length <= 5);
   assert.doesNotMatch(output, /Tools|Agents|Plan/);
   state.plan = [{ step: 'Ship', status: 'completed' }];
   assert.match(renderHud(state, plainOptions), /Plan 1\/1[^\n]*done/);
@@ -475,7 +518,7 @@ test('tools retain lifecycle counts while agents show only running work', () => 
   );
   const output = renderHud(state, { ...plainOptions, width: 220 });
   const tools = lines(output).find(value => value.startsWith('Tools'));
-  assert.match(tools, /1 running.*1 done.*1 error.*1 interrupted.*1 closed/);
+  assert.match(tools, /▶ exec_command ×1.*✓ read_file ×1.*! apply_patch ×1.*× exec_command ×1.*○ exec_command ×1/);
   assert.equal(lines(output).find(value => value.startsWith('Agents')), 'Agents 1 running');
   assert.doesNotMatch(output, /builder|failed-agent|stopped-agent|closed-agent/);
   assert.doesNotMatch(output, /previous|closed-target/);
@@ -507,10 +550,10 @@ test('color uses cyan model, muted labels, and threshold colors without changing
     state.context.percent = percent;
     state.rateLimits.primary.usedPercent = percent;
     const colored = renderHud(state, { ...plainOptions, color: true });
-    assert.match(colored, /\x1b\[36mgpt-5-codex\x1b\[0m/);
+    assert.match(colored, /\x1b\[36m\[gpt-5-codex\x1b\[0m/);
     assert.match(colored, /\x1b\[2mContext /);
     const context = lines(colored).find((line) => stripSgr(line).startsWith('Context '));
-    const usage = lines(colored).find((line) => stripSgr(line).startsWith('Usage '));
+    const usage = lines(colored).find((line) => stripSgr(line).includes('Usage '));
     assert.ok(context.includes(`\x1b[${code}m${percent}%`), context);
     assert.ok(usage.includes(`\x1b[${code}m${percent}%`), usage);
     assert.equal(stripSgr(colored), renderHud(state, plainOptions));
@@ -532,6 +575,9 @@ test('untrusted values cannot inject rows, ANSI styles, OSC payloads, or bidi co
   const state = sessionState();
   state.session.model = attack;
   state.session.effort = attack;
+  state.session.cliVersion = attack;
+  state.session.name = attack;
+  state.session.mode = attack;
   state.session.cwd = `/work/${attack}`;
   state.session.status = attack;
   state.session.approvalPolicy = attack;
@@ -542,13 +588,13 @@ test('untrusted values cannot inject rows, ANSI styles, OSC payloads, or bidi co
   state.agents[0].name = attack;
   state.agents[0].role = attack;
   state.agents[0].model = attack;
-  state.skills = [{ name: attack }];
+  state.skills = [{ name: attack, plugin: attack }];
   state.plugins = [{ name: attack, version: attack, marketplace: attack }];
   state.plan[1].step = attack;
   state.rateLimits.planType = attack;
   for (const color of [false, true]) {
     const output = renderHud(state, { ...plainOptions, color, width: 500 });
-    assert.equal(lines(output).length, 11);
+    assert.equal(lines(output).length, 12);
     assert.doesNotMatch(output, /SECRET_PAYLOAD|\u202e|\x1b\[35m/);
     assert.doesNotMatch(stripSgr(output), /[\x00-\x09\x0b-\x1f\x7f-\x9f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/);
   }

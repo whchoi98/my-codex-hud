@@ -18,7 +18,7 @@ the same session/state/rendering components.
 | Refresh and cached state | [watch.js](../src/watch.js), [hud-source.js](../src/hud-source.js) |
 | Session selection/read | [sessions.js](../src/sessions.js), [transcript.js](../src/transcript.js) |
 | State, activity and skill/plugin detection | [state.js](../src/state.js), [activity.js](../src/activity.js), [skills.js](../src/skills.js) |
-| Git status and registered worktree roots | [git.js](../src/git.js) |
+| Local Git status, worktree roots and host memory | [git.js](../src/git.js), [host-memory.js](../src/host-memory.js) |
 | Presentation and cell widths | [render.js](../src/render.js), [terminal.js](../src/terminal.js), [viewport.js](../src/viewport.js) |
 | Inline PTY and compositing | [inline.js](../src/inline.js), [screen.js](../src/screen.js), [pty.js](../src/pty.js) |
 | Inline terminal output | [output.js](../src/output.js) |
@@ -30,6 +30,12 @@ the same session/state/rendering components.
 Inline polling uses `HudSource`; standalone `watch` maintains its own reader.
 Both feed the same state and rendering pipeline. Interactive output follows these
 paths; `start --tmux` runs Codex and a separate `watch` process in tmux panes.
+
+The reader applies settings events as they arrive, even between turns. A poll
+also samples the display host's memory; the renderer performs no I/O.
+The `full` header and footer fit whole fields to the terminal width. The HUD
+uses the last completed turn for output speed and tokens, independently of
+the last request's context size and the session's cumulative totals.
 
 ```mermaid
 flowchart LR
@@ -141,7 +147,7 @@ Codex HUD는 로컬 rollout JSONL 파일을 읽어 정규화한 세션 정보를
 | 갱신과 상태 캐시 | [watch.js](../src/watch.js), [hud-source.js](../src/hud-source.js) |
 | 세션 선택·읽기 | [sessions.js](../src/sessions.js), [transcript.js](../src/transcript.js) |
 | 상태·활동·스킬/플러그인 감지 | [state.js](../src/state.js), [activity.js](../src/activity.js), [skills.js](../src/skills.js) |
-| Git 상태와 등록된 작업 트리 루트 | [git.js](../src/git.js) |
+| 로컬 Git 상태·작업 트리 루트와 호스트 메모리 | [git.js](../src/git.js), [host-memory.js](../src/host-memory.js) |
 | 표시와 문자 셀 너비 | [render.js](../src/render.js), [terminal.js](../src/terminal.js), [viewport.js](../src/viewport.js) |
 | Inline PTY와 화면 합성 | [inline.js](../src/inline.js), [screen.js](../src/screen.js), [pty.js](../src/pty.js) |
 | Inline 터미널 출력 | [output.js](../src/output.js) |
@@ -153,6 +159,12 @@ Codex HUD는 로컬 rollout JSONL 파일을 읽어 정규화한 세션 정보를
 Inline은 `HudSource`로 갱신하고 별도 `watch`는 자체 리더를 유지합니다.
 두 방식은 같은 상태·렌더링 처리를 사용합니다. 대화형 출력의 주요 경로는
 아래와 같으며, `start --tmux`는 tmux 패널에서 Codex와 별도 `watch` 프로세스를 실행합니다.
+
+리더는 턴 사이에도 설정 변경 기록을 받으면 바로 반영합니다. 폴링할 때 HUD가
+실행되는 호스트의 메모리도 측정하며, 렌더러는 입출력을 하지 않습니다.
+`full`의 상단과 하단은 터미널 너비에 맞춰 항목 단위로 줄을 바꿉니다.
+마지막 완료 턴의 토큰과 평균 출력 속도는 직전 모델 호출의 컨텍스트 크기나
+세션 누적 토큰과 별도로 계산합니다.
 
 ```mermaid
 flowchart LR

@@ -75,6 +75,27 @@ test('tracks reported approval policy and reviewer without inferring a missing m
   assert.doesNotMatch(JSON.stringify(state), /PRIVATE_MODE/);
 });
 
+test('applied model and effort settings update independently on the idle thread', () => {
+  const state = createState();
+  applyRecord(state, record('session_meta', { id: 'selected' }));
+  applyRecord(state, event('session_configured', { model: 'initial', reasoning_effort: 'low' }));
+  assert.deepEqual([state.session.model, state.session.effort], ['initial', 'low']);
+  applyRecord(state, record('turn_context', { model: 'old-turn', effort: 'high' }));
+  applyRecord(state, event('task_complete'));
+  const settings = (thread_id, thread_settings) => event('thread_settings_applied', { thread_id, thread_settings });
+  applyRecord(state, settings('selected', { model: 'new-model' }));
+  assert.deepEqual([state.session.model, state.session.effort], ['new-model', 'high']);
+  applyRecord(state, settings('selected', { reasoning_effort: 'xhigh' }));
+  applyRecord(state, settings('other', { model: 'unrelated', reasoning_effort: 'low' }));
+  applyRecord(state, record('token_usage_record', { model: 'old-turn' }));
+  assert.deepEqual([state.session.model, state.session.effort, state.session.status], ['new-model', 'xhigh', 'complete']);
+  applyRecord(state, settings('selected', { collaboration_mode: { settings: { model: 'plan-model', reasoning_effort: 'medium' } } }));
+  assert.deepEqual([state.session.model, state.session.effort], ['plan-model', 'medium']);
+  applyRecord(state, settings('selected', { model: 'explicit', reasoning_effort: null,
+    collaboration_mode: { settings: { model: 'nested', reasoning_effort: 'high' } } }));
+  assert.deepEqual([state.session.model, state.session.effort], ['explicit', null]);
+});
+
 test('normalizes granular approval settings and accepts historical reviewer values', () => {
   const state = createState();
   applyRecord(state, record('turn_context', {
@@ -224,6 +245,87 @@ test('uses structured token_usage_record snapshots in newer Codex rollouts', () 
   }));
   assert.equal(state.context.percent, 16);
   assert.equal(state.tokens.total, 430_000);
+});
+
+test('a completed turn uses its own latest usage snapshot, even when legacy events repeat it', () => {
+  const state = createState();
+  applyRecord(state, event('task_started', { turn_id: 'one' }));
+  for (const [total, output] of [[400, 12], [1100, 90]]) {
+    applyRecord(state, record('token_usage_record', {
+      turn_id: 'one', usage: { total_tokens: 350 }, turn_token_usage: { total_tokens: total, output_tokens: output },
+      thread_token_usage: { total_tokens: 8000 + total, output_tokens: 500 + output },
+    }));
+    applyRecord(state, event('token_count', { info: {
+      last_token_usage: { total_tokens: 350 }, total_token_usage: { total_tokens: 8000 + total, output_tokens: 500 + output },
+    } }));
+  }
+  applyRecord(state, event('task_complete', { turn_id: 'one', duration_ms: 1500 }));
+  assert.deepEqual(state.lastTurn, { totalTokens: 1100, outputTokens: 90, durationMs: 1500 });
+  assert.equal(state.context.usedTokens, 350);
+  assert.equal(state.tokens.total, 9100);
+  applyRecord(state, event('turn_started', { turn_id: 'two' }));
+  applyRecord(state, event('turn_aborted', { turn_id: 'two' }));
+  assert.equal(state.lastTurn.totalTokens, 1100);
+});
+
+test('legacy turns need a baseline and a fresh cumulative snapshot; an incomplete turn cannot borrow usage', () => {
+  const state = createState();
+  const usage = (total, output) => event('token_count', { info: {
+    total_token_usage: { total_tokens: total, output_tokens: output }, last_token_usage: { total_tokens: 800 },
+  } });
+  applyRecord(state, event('task_started'));
+  applyRecord(state, usage(9900, 890));
+  applyRecord(state, event('task_complete'));
+  assert.equal(state.lastTurn?.totalTokens ?? null, null);
+  applyRecord(state, { ...event('turn_started', { turn_id: 'active' }), timestamp: 1000 });
+  applyRecord(state, usage(10900, 990));
+  applyRecord(state, record('token_usage_record', { turn_id: 'old', turn_token_usage: { total_tokens: 42 } }));
+  applyRecord(state, event('turn_complete', { turn_id: 'old' }));
+  assert.equal(state.session.status, 'working', 'a late completion must not end the active turn');
+  applyRecord(state, { ...event('turn_complete', { turn_id: 'active' }), timestamp: 3000 });
+  assert.deepEqual(state.lastTurn, { totalTokens: 1000, outputTokens: 100, durationMs: 2000 });
+  applyRecord(state, event('task_started'));
+  applyRecord(state, event('token_count', { info: null }));
+  applyRecord(state, event('task_complete'));
+  assert.equal(state.lastTurn?.totalTokens ?? null, null);
+});
+
+test('last reply advances on assistant messages without retaining text or treating other activity as a reply', () => {
+  const state = createState();
+  applyRecord(state, { ...event('agent_message', { message: 'PRIVATE_REPLY' }), timestamp: 1000 });
+  assert.equal(state.session.lastReplyAt, 1000);
+  applyRecord(state, { ...record('response_item', {
+    type: 'message', role: 'assistant', content: [{ type: 'output_text', text: 'PRIVATE_REPLY' }],
+  }), timestamp: 2000 });
+  for (const item of [call('read_file', {}), result('PRIVATE_TOOL_OUTPUT'), event('token_count'),
+    record('response_item', { type: 'message', role: 'user', content: [{ type: 'input_text', text: 'PRIVATE_INPUT' }] }),
+    event('task_complete', { last_agent_message: null })]) applyRecord(state, item);
+  assert.equal(state.session.lastReplyAt, 2000);
+  applyRecord(state, { ...event('task_complete', { last_agent_message: 'PRIVATE_FALLBACK' }), timestamp: 3000 });
+  assert.equal(state.session.lastReplyAt, 3000);
+  assert.doesNotMatch(JSON.stringify(state), /PRIVATE/);
+});
+
+test('environment counts reflect reported readiness, hook completions and successful instruction reads', () => {
+  const state = createState();
+  applyRecord(state, event('mcp_startup_complete', { ready: ['a', 'b'], failed: [{ server: 'c' }] }));
+  applyRecord(state, event('hook_started', { run: { id: 'h' } }));
+  applyRecord(state, event('hook_completed', { run: { id: 'h', status: 'completed', entries: ['PRIVATE_HOOK'] } }));
+  applyRecord(state, call('read_file', { path: '/project/AGENTS.md' }, 'ok'));
+  applyRecord(state, result('ok', 'ok'));
+  applyRecord(state, result('ok', 'ok'));
+  applyRecord(state, call('read_file', { path: '/other/AGENTS.md' }, 'no'));
+  applyRecord(state, result({ isError: true }, 'no'));
+  assert.deepEqual(state.environment, { mcpReady: 2, hookRuns: 1, instructionReads: 1 });
+  applyRecord(state, event('mcp_startup_complete', { ready: [] }));
+  assert.equal(state.environment.mcpReady, 0);
+  applyRecord(state, event('task_started', { collaboration_mode_kind: 'plan' }));
+  assert.equal(state.session.mode, 'plan');
+  applyRecord(state, event('thread_settings_applied', { thread_settings: { personality: 'pragmatic' } }));
+  assert.equal(state.session.personality, 'pragmatic');
+  applyRecord(state, event('thread_name_updated', { thread_name: 'HUD layout' }));
+  assert.equal(state.session.name, 'HUD layout');
+  assert.doesNotMatch(JSON.stringify(state), /PRIVATE/);
 });
 
 test('tracks completed and failed commands without retaining output', () => {

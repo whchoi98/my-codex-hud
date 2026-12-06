@@ -183,7 +183,7 @@ test('watch pages through all agents in a short PTY and restores input mode on C
     }
     assert.fail(`${message}\n${visible()}`);
   }
-  await until(() => /HUD 1-9\/45/.test(visible()), 'scroll hint never appeared');
+  await until(() => /HUD 1-9\/\d+/.test(visible()), 'scroll hint never appeared');
   const seen = new Set();
   for (const last of ['03', '12', '21', '30', '39']) {
     await until(() => visible().includes(`Agent-${last}`), `did not reach Agent-${last}`);
@@ -207,9 +207,13 @@ test('watch pages through all agents in a short PTY and restores input mode on C
   child.resize(40, 6);
   // SIGWINCH and input arrive independently. Wait for the child to paint five
   // content rows before paging, so old geometry cannot consume both key presses.
-  await until(() => /HUD 31-35\/45/.test(visible()), 'resized viewport never appeared');
-  child.write('\x1b[6;3~\x1b[6;3~');
-  await until(() => visible().includes('Agent-39'), 'last agent was lost after resize');
+  await until(() => /HUD 31-35\/\d+/.test(visible()), 'resized viewport never appeared');
+  while (!visible().includes('Agent-39')) {
+    const [, first, last, total] = /HUD (\d+)-(\d+)\/(\d+)/.exec(visible());
+    assert.ok(Number(last) < Number(total), 'reached the footer without the last agent');
+    child.write('\x1b[6;3~');
+    await until(() => Number(/HUD (\d+)-/.exec(visible())?.[1]) > Number(first), 'page down did not move the resized viewport');
+  }
   child.write('\x03');
   await until(() => done, 'Ctrl+C did not stop watch');
   assert.equal((await exited).exitCode, 0);

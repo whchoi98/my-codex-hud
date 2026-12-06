@@ -139,24 +139,28 @@ export function skillsForTool(name, args, cwd) {
       }
     }
   }
-  const names = new Map();
+  const skills = new Map();
   const plugins = new Map();
+  let instructionReads = 0;
   for (const path of paths) {
+    if (basename(path) === 'AGENTS.md') instructionReads++;
     const skill = skillForPath(path, cwd);
     if (!skill) continue;
-    rememberLatest(names, skill.name, skill.name, MAX_SKILLS);
+    const entry = skill.plugin ? { name: skill.name, plugin: skill.plugin.name } : { name: skill.name };
+    rememberLatest(skills, skill.name, entry, MAX_SKILLS);
     if (skill.plugin) {
       const key = JSON.stringify([skill.plugin.marketplace, skill.plugin.name]);
       rememberLatest(plugins, key, skill.plugin, MAX_PLUGINS);
     }
   }
-  return { names: [...names.values()], plugins: [...plugins.values()] };
+  return { skills: [...skills.values()], plugins: [...plugins.values()], instructionReads };
 }
 
-export function recordLoadedSkills(state, { names, plugins }, now) {
-  for (const name of names) {
-    state.skills = state.skills.filter(skill => skill.name !== name);
-    state.skills.push({ name, lastReadAt: now });
+export function recordLoadedSkills(state, { skills, plugins, instructionReads }, now) {
+  state.environment.instructionReads += instructionReads;
+  for (const entry of skills) {
+    state.skills = state.skills.filter(skill => skill.name !== entry.name);
+    state.skills.push({ ...entry, lastReadAt: now });
     if (state.skills.length > MAX_SKILLS) state.skills.shift();
   }
   for (const plugin of plugins) {

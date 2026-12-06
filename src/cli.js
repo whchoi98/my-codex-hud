@@ -66,7 +66,8 @@ While selecting, Up/Down browse output without changing Codex's command history.
 These shortcuts also work in interactive watch. Pasted text stays unchanged.
 full lists running agents only. Alt+PageUp/Alt+PageDown scroll overflowing HUD
 rows; watch also accepts PageUp/PageDown and arrow keys. --mouse enables HUD wheel scrolling.
-The header shows the recorded approval mode; full also lists observed skill reads.
+full shows the recorded model and effort, context/cache usage, host RAM, tools
+and skills. The footer shows the last reply, turn tokens and approval mode.
 Use start --tmux for the optional tmux backend, or watch on native Windows.
 setup prints configuration without modifying files.
 `;

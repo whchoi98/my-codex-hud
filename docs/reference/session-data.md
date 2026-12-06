@@ -69,7 +69,30 @@ reasoning, tool outputs, and skill bodies are not kept in that state.
   usage/percent, retaining the window and cumulative totals. Rate limits are
   recorded snapshots; `resetsAt` is Unix seconds, while normalized event
   timestamps are milliseconds.
-- **Approvals:** `turn_context` supplies allowlisted policy/reviewer values.
+- **Model and effort:** `session_configured`, `turn_context` and the selected thread's
+  `event_msg.thread_settings_applied.thread_settings` update the header in record order.
+  `model` and `reasoning_effort` (or legacy `effort`) take precedence over
+  `collaboration_mode.settings`. Missing fields preserve their values; explicit
+  null effort clears it. Token usage from an earlier model cannot change the
+  selection. An idle change appears on the next poll once Codex writes the record.
+  Older logs with only `turn_context` can show it only at the next recorded turn.
+- **Last turn and reply:** `lastTurn` describes the last completed user turn.
+  It takes the latest `turn_token_usage` snapshot, or the difference between
+  known cumulative counters at turn start and a fresh sample in that turn.
+  Multiple model responses and duplicate legacy snapshots are never added twice.
+  Average output is `outputTokens / (durationMs / 1000)`; duration comes from
+  `duration_ms` or the start/end record times and includes tool waits. An abort
+  does not replace the previous completed turn. Assistant messages update
+  `session.lastReplyAt` without storing their contents; a completion containing
+  a final reply can supply the timestamp if the final message event is missing.
+- **Cache and resources:** Cache hit is cached input tokens divided by total
+  input tokens for this session. Missing counts, zero input or cached input
+  exceeding input yield an unavailable ratio. `hostMemory` holds current total
+  and used bytes (`totalmem() - freemem()`) on the HUD machine, even for an old
+  rollout. `environment` counts successful literal `AGENTS.md` reads and finished
+  hook events; `mcpReady` counts distinct ready servers in the last reported
+  startup result. These do not inventory installed files, hooks or MCP config.
+- **Approvals:** Turn context and applied session settings supply allowlisted policy/reviewer values.
   A validated granular policy object becomes `granular`; omitted fields preserve
   previous values, while invalid supplied values become `null`.
 - **Tools and turns:** Calls/results share call IDs; execution, MCP, and patch end
@@ -191,7 +214,28 @@ reasoning, tool outputs, and skill bodies are not kept in that state.
   유지합니다.
   사용 한도는 기록된 스냅샷이며 `resetsAt`은 Unix 초, 정규화한 이벤트 시각은
   밀리초입니다.
-- **승인 정보:** `turn_context`에서 허용된 정책·검토 주체 값만 반영합니다.
+- **모델과 추론 강도:** `session_configured`, `turn_context`, 선택한 스레드의
+  `event_msg.thread_settings_applied.thread_settings`를 기록 순서대로 반영합니다.
+  `model`과 `reasoning_effort`(이전 형식은 `effort`)가 `collaboration_mode.settings`보다
+  우선합니다. 생략된 값은 유지하고, effort가 명시적으로 `null`이면 지웁니다.
+  이전 모델의 토큰 사용량이 나중에 도착해도 선택은 바뀌지 않습니다. 대기 중 바꾼
+  설정은 Codex가 변경을 기록한 다음 폴링에 표시합니다. `turn_context`만 남기는
+  구버전에서는 다음 턴이 기록돼야 변경을 확인할 수 있습니다.
+- **마지막 턴과 응답:** `lastTurn`은 마지막으로 완료한 사용자 턴입니다. 가장 최근의
+  `turn_token_usage`를 사용하고, 없는 경우 턴 시작 시점과 해당 턴에서 새로 받은
+  누적 카운터의 차이를 사용합니다. 여러 모델 호출이나 중복 스냅샷을 다시 더하지
+  않습니다. 출력 속도는 `outputTokens / (durationMs / 1000)`입니다. 소요 시간은
+  `duration_ms` 또는 시작·종료 기록의 차이로 구하며 도구 대기도 포함합니다. 중단한
+  턴은 마지막 완료 턴을 대체하지 않습니다. 어시스턴트 메시지의 시각만
+  `session.lastReplyAt`에 보관합니다. 최종 메시지 이벤트가 없어도 턴 종료 기록에
+  최종 응답이 있으면 해당 시각을 사용합니다.
+- **캐시와 자원:** 캐시 적중률은 이 세션의 누적 캐시 입력 토큰을 누적 입력 토큰으로
+  나눈 비율입니다. 값이 없거나 입력이 0이거나 캐시가 입력보다 많으면 `—`로
+  표시합니다. `hostMemory`는 과거 세션을 열어도 현재 HUD가 실행되는 호스트에서
+  측정한 전체·사용 바이트(`totalmem() - freemem()`)입니다. `environment`는 성공한
+  `AGENTS.md` 읽기와 종료된 훅 실행을 집계합니다. `mcpReady`는 마지막 시작 결과에서
+  준비된 서버의 중복을 뺀 개수입니다. 설치된 파일·훅·MCP 설정 목록을 뜻하지 않습니다.
+- **승인 정보:** 턴 컨텍스트와 적용된 세션 설정에서 허용된 정책·검토 주체 값만 반영합니다.
   유효한 세부 정책 객체는 `granular`로 정규화합니다. 필드가 생략되면 이전 값을
   유지하고, 전달된 값이 유효하지 않으면 `null`로 둡니다.
 - **도구와 턴:** 호출과 결과는 호출 ID로 연결합니다. 실행·MCP·패치 종료 이벤트는

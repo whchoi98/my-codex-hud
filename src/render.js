@@ -7,6 +7,10 @@ const LABELS = {
     tools: 'Tools', agents: 'Agents', plan: 'Plan', compactions: 'compactions',
     approval: 'Approval', skills: 'Skills', loadedSkills: 'Loaded skills',
     plugins: 'Plugins', usedPlugins: 'Used plugins',
+    account: 'Account', cacheHit: 'Cache hit', ram: 'Host RAM', mcp: 'MCP ready', hooks: 'Hook runs',
+    instructions: 'AGENTS.md reads', style: 'Style', mode: 'Mode', turnRate: 'Turn avg out',
+    started: 'Started', reply: 'Last reply', ago: 'ago', lastTurn: 'Last turn',
+    shortcuts: 'Alt+L language | Alt+M select',
     session: 'Session', clean: 'clean', changed: 'changed', untracked: 'untracked',
     selection: 'Text selection', copyHint: 'drag, then copy', resume: 'resume',
     primary: 'primary', secondary: 'secondary', reset: 'reset', now: 'now',
@@ -21,6 +25,10 @@ const LABELS = {
     tools: '도구', agents: '에이전트', plan: '계획', compactions: '압축',
     approval: '승인', skills: '스킬', loadedSkills: '로드한 스킬',
     plugins: '플러그인', usedPlugins: '사용한 플러그인',
+    account: '요금제', cacheHit: '캐시 적중률', ram: '호스트 RAM', mcp: '준비된 MCP', hooks: '훅 실행',
+    instructions: 'AGENTS.md 읽기', style: '스타일', mode: '모드', turnRate: '턴 평균 출력',
+    started: '시작', reply: '마지막 응답', ago: '전', lastTurn: '마지막 턴',
+    shortcuts: 'Alt+L 언어 | Alt+M 선택',
     session: '세션', clean: '변경 없음', changed: '변경', untracked: '미추적',
     selection: '선택 모드', copyHint: '드래그 후 복사', resume: '돌아가기',
     primary: '기본', secondary: '보조', reset: '초기화', now: '지금',
@@ -44,6 +52,7 @@ const STATUS_SYMBOL = {
 const ASCII_STATUS_SYMBOL = {
   running: '>', completed: '+', error: '!', interrupted: '~', closed: 'o',
 };
+const EFFORT_MARK = new Map(Object.entries({ none: '○', minimal: '◔', low: '◔', medium: '◑', high: '◕', xhigh: '●' }));
 
 const knownNumber = (value) => typeof value === 'number' && Number.isFinite(value) && value >= 0;
 const field = (value) => sanitizeText(value).replace(/\s+/gu, ' ').trim();
@@ -58,6 +67,7 @@ function settings(options) {
     color: input.color !== false,
     ascii: input.ascii === true,
     git: input.git !== false,
+    interactive: input.interactive === true,
     labels: LABELS[input.language === 'ko' ? 'ko' : 'en'],
     pathLevels: [1, 2, 3].includes(input.pathLevels) ? input.pathLevels : 1,
     now: Number.isFinite(input.now) ? input.now : Date.now(),
@@ -74,6 +84,27 @@ function join(groups, options) {
     result.push(...group);
   }
   return result;
+}
+
+// Keep label/value pairs together on narrow terminals. Individual fields and
+// the single activity rows are still clipped by renderLine at grapheme boundaries.
+function fitGroups(groups, options) {
+  const rows = [];
+  let row = [];
+  let width = 0;
+  const gap = displayWidth(options.separator);
+  for (const group of groups.filter(group => group?.length)) {
+    const size = displayWidth(group.map(piece => piece.text).join(''));
+    if (row.length && width + gap + size > options.width) {
+      rows.push(join(row, options));
+      row = [];
+      width = 0;
+    }
+    width += (row.length ? gap : 0) + size;
+    row.push(group);
+  }
+  if (row.length) rows.push(join(row, options));
+  return rows;
 }
 
 function paint(piece, color) {
@@ -128,7 +159,8 @@ function duration(seconds, labels) {
 function elapsed(session, options) {
   if (!knownNumber(session.startedAt)) return options.missing;
   const finished = session.status === 'complete' || session.status === 'interrupted';
-  const end = finished && knownNumber(session.updatedAt) ? session.updatedAt : options.now;
+  const stoppedAt = session.endedAt ?? session.updatedAt;
+  const end = finished && knownNumber(stoppedAt) ? stoppedAt : options.now;
   return duration((end - session.startedAt) / 1000, options.labels);
 }
 
@@ -183,27 +215,49 @@ function header(state, options) {
   return join(groups, options);
 }
 
+function fullHeader(state, options) {
+  const session = state.session ?? {};
+  const model = field(session.model) || `${options.labels.model} ${options.missing}`;
+  const effort = field(session.effort);
+  const effortText = effort ? ` ${options.ascii ? '/' : EFFORT_MARK.get(effort) ?? '·'} ${effort}` : '';
+  const budget = options.width - 2 - displayWidth(effortText);
+  const shownModel = budget > 0 ? truncateText(model, budget, options.ellipsis) : model;
+  const name = field(session.name);
+  const version = field(session.cliVersion);
+  const turn = state.lastTurn;
+  const rate = knownNumber(turn?.durationMs) && turn.durationMs > 0 && knownNumber(turn.outputTokens)
+    ? turn.outputTokens / (turn.durationMs / 1000) : null;
+  return fitGroups([
+    [span(`[${shownModel}`, 'cyan'), span(effortText, 'muted'), span(']', 'cyan')],
+    projectGroup(state, options), name && [span(name)],
+    version && [span(`Codex v${version}`, 'muted')],
+    [label(options.labels.session), span(elapsed(session, options))],
+    knownNumber(rate) && [label(options.labels.turnRate), span(`${Number(rate.toFixed(1))} tok/s`, 'cyan')],
+  ], options);
+}
+
+function bar(value, length, options) {
+  const filled = Math.round(Math.min(100, value) / 100 * length);
+  return [
+    span('[', 'muted'), span((options.ascii ? '#' : '█').repeat(filled), usageTone(value)),
+    span((options.ascii ? '-' : '░').repeat(length - filled), 'muted'), span('] ', 'muted'),
+  ];
+}
+
 function contextRow(state, options, compact = false) {
   const context = state.context ?? {};
   const tone = usageTone(context.percent);
   const result = [label(compact ? options.labels.contextCompact : options.labels.context)];
   if (knownNumber(context.percent)) {
-    const length = compact ? 4 : 10;
-    const filled = Math.round(Math.min(100, context.percent) / 100 * length);
-    result.push(
-      span('[', 'muted'),
-      span((options.ascii ? '#' : '█').repeat(filled), tone),
-      span((options.ascii ? '-' : '░').repeat(length - filled), 'muted'),
-      span('] ', 'muted'),
-    );
+    result.push(...bar(context.percent, compact ? 4 : 10, options));
   }
   result.push(span(percent(context.percent, options), tone));
   if (compact) return result;
 
-  const groups = [
-    result,
-    [span(`${compactNumber(context.usedTokens, options)}/${compactNumber(context.windowTokens, options)}`, 'muted')],
-  ];
+  const ratio = `${compactNumber(context.usedTokens, options)}/${compactNumber(context.windowTokens, options)}`;
+  const groups = [result];
+  if (options.preset === 'full') result.push(span(` (${ratio})`, 'muted'));
+  else groups.push([span(ratio, 'muted')]);
   if (knownNumber(state.compactions)) {
     groups.push([label(options.labels.compactions), span(String(state.compactions), 'muted')]);
   }
@@ -250,6 +304,39 @@ function usageRow(state, options) {
   return result;
 }
 
+function resourceGroups(state, options) {
+  const { labels } = options;
+  const { usedBytes, totalBytes } = state.hostMemory ?? {};
+  const groups = [];
+  if (knownNumber(usedBytes) && knownNumber(totalBytes) && totalBytes > 0 && usedBytes <= totalBytes) {
+    const used = usedBytes / totalBytes * 100;
+    const gib = bytes => Number((bytes / (2 ** 30)).toFixed(1));
+    groups.push([label(labels.ram), ...bar(used, 10, options),
+      span(`${gib(usedBytes)}/${gib(totalBytes)} GiB (${percent(used, options)})`)]);
+  }
+  const env = state.environment ?? {};
+  if (knownNumber(env.instructionReads) && env.instructionReads > 0) groups.push([label(labels.instructions), span(env.instructionReads)]);
+  if (knownNumber(env.mcpReady)) groups.push([label(labels.mcp), span(env.mcpReady)]);
+  if (knownNumber(env.hookRuns) && env.hookRuns > 0) groups.push([label(labels.hooks), span(env.hookRuns)]);
+  const style = field(state.session?.personality);
+  if (style) groups.push([label(labels.style), span(style)]);
+  return groups;
+}
+
+function fullUsage(state, options) {
+  const { labels } = options;
+  const account = field(state.rateLimits?.planType);
+  const limits = usageGroups(state, options);
+  const { cached, input } = state.tokens ?? {};
+  const cacheHit = knownNumber(cached) && knownNumber(input) && input > 0 && cached <= input ? cached / input * 100 : null;
+  return [
+    ...fitGroups([account && [label(labels.account), span(account, 'cyan')],
+      [label(labels.usage), ...limits[0]], ...limits.slice(1)], options),
+    ...fitGroups([contextRow(state, options), [label(labels.cacheHit), span(percent(cacheHit, options))]], options),
+    ...fitGroups(resourceGroups(state, options), options),
+  ];
+}
+
 function tokenRow(state, options, compact = false) {
   const tokens = state.tokens ?? {};
   const groups = [
@@ -262,6 +349,43 @@ function tokenRow(state, options, compact = false) {
     }
   }
   return join(groups, options);
+}
+
+function startedTime(value, options) {
+  if (!knownNumber(value)) return options.missing;
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return options.missing;
+  const two = n => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())} ${two(date.getHours())}:${two(date.getMinutes())}`;
+}
+
+function fullFooter(state, options) {
+  const { labels } = options;
+  const session = state.session ?? {};
+  const tokens = state.tokens ?? {};
+  const age = knownNumber(session.lastReplyAt)
+    ? `${duration((options.now - session.lastReplyAt) / 1000, labels)} ${labels.ago}` : options.missing;
+  const breakdown = ['input', 'output', 'cached', 'reasoning']
+    .map(key => `${labels[key]} ${compactNumber(tokens[key], options)}`).join(', ');
+  const status = session.status;
+  const symbols = options.ascii ? ASCII_STATUS_SYMBOL : STATUS_SYMBOL;
+  const symbol = { idle: symbols.closed, working: symbols.running, complete: symbols.completed, interrupted: symbols.interrupted }[status];
+  const mode = field(session.mode);
+  const statusGroups = [[span(typeof symbol === 'string' ? `${symbol} ${labels[status]}` : options.missing, STATUS_TONE[status])],
+    approvalGroup(session, options), mode && [label(labels.mode), span(mode)]];
+  if (options.interactive) {
+    const withHint = [...statusGroups, [span(labels.shortcuts, 'muted')]];
+    if (fitGroups(withHint, options).length === 1) statusGroups.push(withHint.at(-1));
+  }
+  return [
+    ...fitGroups([
+      [label(labels.started), span(startedTime(session.startedAt, options))],
+      [label(labels.reply), span(age)],
+      [label(labels.tokens), span(compactNumber(tokens.total, options)), span(` (${breakdown})`, 'muted')],
+      [label(labels.lastTurn), span(compactNumber(state.lastTurn?.totalTokens, options))],
+    ], options),
+    join(statusGroups, options),
+  ];
 }
 
 function items(value) {
@@ -290,7 +414,25 @@ function activeTool(tools) {
 
 function toolRow(tools, options) {
   if (!tools.length) return null;
-  return [label(options.labels.tools), ...join([counts(tools, options), activeTool(tools)], options)];
+  const groups = [];
+  const symbols = options.ascii ? ASCII_STATUS_SYMBOL : STATUS_SYMBOL;
+  const active = tools.findLast(item => item.status === 'running');
+  for (const status of STATUSES) {
+    const names = new Map();
+    for (const tool of tools) {
+      if (tool.status !== status) continue;
+      const name = field(tool.name) || options.missing;
+      names.set(name, (names.get(name) ?? 0) + 1);
+    }
+    for (const [name, count] of [...names].sort((a, b) => b[1] - a[1])) {
+      const group = [span(`${symbols[status]} ${name} ${options.ascii ? 'x' : '×'}${count}`, STATUS_TONE[status])];
+      if (status === 'running' && active?.target && field(active.name) === name) {
+        group.push(span(` (${truncateText(field(active.target), 24, options.ellipsis)})`, 'muted'));
+      }
+      groups.push(group);
+    }
+  }
+  return [label(options.labels.tools), ...join(groups, options)];
 }
 
 function agentRows(agents, options) {
@@ -318,10 +460,9 @@ function agentRows(agents, options) {
 function skillRow(skills, options) {
   if (!skills.length) return null;
   return [
-    label(options.labels.loadedSkills), span(String(skills.length), 'cyan'),
-    span(options.separator, 'muted'),
+    label(`${options.labels.loadedSkills} (${skills.length}):`),
     ...join([...skills].reverse().map(skill => [
-      span(field(skill.name) || options.missing, 'cyan'),
+      span([field(skill.plugin), field(skill.name) || options.missing].filter(Boolean).join(':'), 'cyan'),
     ]), { ...options, separator: ', ' }),
   ];
 }
@@ -388,16 +529,16 @@ export function renderHud(state, options = {}) {
       header(state, config),
       join([contextRow(state, config, true), ...usageGroups(state, config, true), tokenRow(state, config, true)], config),
     ];
-  } else {
+  } else if (config.preset === 'essential') {
     rows = [header(state, config), contextRow(state, config), usageRow(state, config), tokenRow(state, config)];
-    if (config.preset === 'essential') {
-      rows.push(essentialActivity(tools, agents, skills, plugins, plan, config));
-    } else {
-      rows.push(
-        toolRow(tools, config), skillRow(skills, config), ...pluginRows(plugins, config),
-        ...agentRows(agents, config), planRow(plan, config),
-      );
-    }
+    rows.push(essentialActivity(tools, agents, skills, plugins, plan, config));
+  } else {
+    config.separator = config.ascii ? ' | ' : ' │ ';
+    rows = [
+      ...fullHeader(state, config), ...fullUsage(state, config),
+      toolRow(tools, config), skillRow(skills, config), ...pluginRows(plugins, config),
+      ...agentRows(agents, config), planRow(plan, config), ...fullFooter(state, config),
+    ];
   }
   return rows.filter((row) => row?.length).map((row) => renderLine(row, config)).join('\n');
 }

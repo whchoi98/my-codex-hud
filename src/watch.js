@@ -2,6 +2,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { TranscriptReader } from './transcript.js';
 import { findSession } from './sessions.js';
 import { getGitStatus } from './git.js';
+import { readHostMemory } from './host-memory.js';
 import { renderHud, renderWaiting, renderSelectionHint } from './render.js';
 import { truncateText } from './terminal.js';
 import { HudViewport } from './viewport.js';
@@ -25,6 +26,7 @@ export async function snapshot(settings) {
   if (!path) return null;
   const reader = new TranscriptReader();
   do { await reader.read(path); } while (!reader.caughtUp);
+  reader.state.hostMemory = readHostMemory();
   if (settings.git) reader.state.git = await getGitStatus(reader.state.session.cwd ?? settings.cwd);
   return reader.state;
 }
@@ -57,7 +59,7 @@ export async function watch(settings, stdout = process.stdout, stdin = process.s
 
   function updateFrame() {
     const options = renderOptions(settings, stdout);
-    let frame = state ? renderHud(state, options) : renderWaiting(options);
+    let frame = state ? renderHud(state, { ...options, interactive }) : renderWaiting(options);
     if (sessionFileMissing) {
       const note = settings.language === 'ko' ? '세션 파일을 기다리는 중' : 'Waiting for the session file';
       frame += `\n${truncateText(note, options.width)}`;
@@ -208,6 +210,7 @@ export async function watch(settings, stdout = process.stdout, stdin = process.s
         }
         if (selected) {
           nextState = await reader.read(selected);
+          nextState.hostMemory = readHostMemory();
           const cwd = nextState.session.cwd ?? settings.cwd;
           if (settings.git && (cwd !== gitCwd || now - lastGit >= 3000)) {
             git = await getGitStatus(cwd);

@@ -135,11 +135,11 @@ Node 헤더도 필요합니다. 설치 도구는 네이티브 빌드 출력을 �
 
 ## 다른 환경으로 옮기기
 
-`codex-hud-plugin-0.8.0.zip`에는 `.codex-plugin/plugin.json`과 설치 스킬,
+`codex-hud-plugin-0.9.0.zip`에는 `.codex-plugin/plugin.json`과 설치 스킬,
 실행 패키지가 들어 있습니다. Codex 플러그인 가져오기 기능 또는 사용 중인
 로컬 마켓플레이스에 등록할 수 있습니다. 이 플러그인의 식별자는 `codex-hud`입니다.
 
-스킬만 사용하려면 `codex-hud-install-0.8.0.zip`을 풀고
+스킬만 사용하려면 `codex-hud-install-0.9.0.zip`을 풀고
 `codex-hud-install` 폴더 안에서 아래 중 원하는 범위를 선택합니다.
 미리 보려면 `--dry-run`을 추가합니다.
 
