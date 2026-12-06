@@ -1,6 +1,6 @@
 # Codex HUD
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![Build: CI configured](https://img.shields.io/badge/build-CI_configured-blue)](#testing) [![Version: 0.9.0](https://img.shields.io/badge/version-0.9.0-blue)](package.json) [![English](https://img.shields.io/badge/lang-English-blue)](#english) [![한국어](https://img.shields.io/badge/lang-%ED%95%9C%EA%B5%AD%EC%96%B4-red)](#한국어)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![Build: CI on main](https://img.shields.io/github/actions/workflow/status/whchoi98/my-codex-hud/ci.yml?branch=main&label=build)](https://github.com/whchoi98/my-codex-hud/actions/workflows/ci.yml?query=branch%3Amain) [![Version: 0.9.0](https://img.shields.io/badge/version-0.9.0-blue)](https://github.com/whchoi98/my-codex-hud/releases/tag/v0.9.0) [![English](https://img.shields.io/badge/lang-English-blue)](#english) [![한국어](https://img.shields.io/badge/lang-%ED%95%9C%EA%B5%AD%EC%96%B4-red)](#한국어)
 
 A live terminal HUD for Codex CLI, powered by local session logs. / 로컬 세션 기록으로 Codex CLI의 작업 상태를 실시간 표시하는 터미널 HUD입니다.
 
@@ -19,7 +19,7 @@ The preview uses offline demo data. Run `codex-hud demo --preset full --width 14
 ## Features
 
 - **Single-terminal display** — Keep the HUD below Codex, use native scrollback and text selection, and choose captured mouse scrolling or tmux when needed.
-- **Session insight** — Follow the selected model and reasoning effort, including changes between turns. See the CLI version, context, recorded limits, input cache hit rate, host RAM and last reply time.
+- **Session insight** — Change the model or reasoning effort between turns and the HUD updates on the next refresh after Codex records the change (one second by default). It also shows the CLI version, context, recorded limits, input cache hit rate, host RAM and last reply time.
 - **Activity tracking** — Group tool calls by name and status, show plugin-qualified skill names on one line, and follow running agents and the current plan.
 - **Scoped installation and updates** — Install for a user or project, preserve existing paths and shell settings during updates, and reject unintended downgrades.
 - **Diagnostics and controls** — Check real PTY startup and macOS helper permissions; select three presets, English/Korean output and live keyboard controls.
@@ -49,10 +49,10 @@ codex plugin marketplace add whchoi98/my-codex-hud --ref main
 codex plugin add codex-hud@codex-hud
 ```
 
-Verified on 2026-12-06: these commands installed plugin 0.9.0 from public `main`
-in a fresh profile. Its bundled installer then installed HUD 0.9.0 in a temporary
-project; `doctor` reported a successful PTY probe. See the [verification record](docs/verification-0.9.0.md)
-or download the ZIPs from the [0.9.0 release](https://github.com/whchoi98/my-codex-hud/releases/tag/v0.9.0).
+Use `--ref main` to follow updates. To pin a new installation to the published
+release, use `--ref v0.9.0` in the first command; the second command stays the same.
+Both refs were tested in fresh Codex profiles on 2026-12-06. The runtime installed from the release
+commit reported `0.9.0` and `inline.probe.status: ok` ([verification record](docs/verification-0.9.0.md)).
 
 Open a new Codex conversation and request the runtime installation:
 
@@ -76,7 +76,7 @@ Plugin registration does not install the HUD executable. The default user prefix
 
 ### Update an existing installation
 
-Refresh the plugin and its bundled package:
+For a marketplace registered with `--ref main`, refresh the plugin and its bundled package:
 
 ```bash
 # Fetch the marketplace's tracked source.
@@ -91,7 +91,19 @@ Then open a new conversation and update the installed runtime separately:
 $codex-hud-install Update the existing HUD while preserving its scope, prefix, language and autostart settings.
 ```
 
-The 0.7.0 installer provides read-only `--status` and settings-preserving `--update` operations. It compares installed/bundled versions before npm runs, rejects unknown versions and unintended downgrades, and does not reinstall an equal version. Read the [installer guide](plugins/codex-hud/README.md) for custom prefixes, explicit downgrade requests and repair.
+Since 0.7.0 the installer has supported read-only `--status` and `--update` with existing settings. It compares versions before npm runs, rejects unknown versions and unintended downgrades, and skips an equal version. Run `codex-hud --version` after updating and restart an already running HUD to load the new code. See the [installer guide](plugins/codex-hud/README.md) for custom prefixes, explicit downgrades and repair.
+
+### Release downloads
+
+Choose one archive from the [v0.9.0 release][hud-release]:
+
+| File | When to use it |
+| --- | --- |
+| [codex-hud-plugin-0.9.0.zip][hud-plugin-zip] | You manage a local Codex marketplace and want the plugin with its installation skill. |
+| [codex-hud-install-0.9.0.zip][hud-skill-zip] | You want to register only the standalone skill. Extract the complete folder, then follow the [installer guide](plugins/codex-hud/README.md). |
+| [my-codex-hud-0.9.0.tgz][hud-cli-tgz] | You want the CLI directly: `npm install -g ./my-codex-hud-0.9.0.tgz`. This does not enable shell autostart. |
+
+Check the file you downloaded against [SHA256SUMS.txt][hud-sums]. For example, use `sha256sum my-codex-hud-0.9.0.tgz` on Linux or `shasum -a 256 my-codex-hud-0.9.0.tgz` on macOS.
 
 ### Standalone skill or source installation
 
@@ -278,7 +290,7 @@ node --experimental-test-coverage --test tests/render.test.js
 npm run package:plugin
 ```
 
-The source checkout includes `.github/workflows/ci.yml` for Linux/macOS and Node.js 22/24. It runs these checks and verifies the tracked npm bundle against the source. Linux jobs install Zsh so shell tests can run. The badge indicates configured CI, not a successful hosted run; GitHub executes it after the workflow is pushed. No hosted coverage report is configured.
+The build badge tracks the CI workflow on `main`. The [v0.9.0 tag run][hud-tag-ci] passed on Linux and macOS with Node.js 22 and 24. Each job ran the Node and installer suites, checked JavaScript syntax and compared the bundled npm files with the tagged source. Linux jobs installed Zsh for the shell tests. CI does not publish a coverage report.
 
 The coverage command reports only the selected rendering tests. The [0.7.0 verification record](docs/verification-0.7.0.md) preserves the earlier full-suite PTY resize failure; the test now waits for the resized child viewport before sending page keys.
 
@@ -346,7 +358,7 @@ This is an independent project, not an official OpenAI or Anthropic product. Rea
 ## 주요 기능
 
 - **한 터미널 화면 구성** — Codex 아래에 HUD를 표시하고 기본 스크롤백·드래그 선택을 사용합니다. 필요하면 마우스 캡처나 tmux 방식을 선택합니다.
-- **세션 상태 확인** — 턴 사이에 바꾼 모델과 추론 강도도 화면에 반영합니다. CLI 버전, 컨텍스트, 기록된 사용 한도, 입력 토큰 캐시 적중률, 호스트 RAM과 마지막 응답 시각을 확인할 수 있습니다.
+- **세션 상태 확인** — 대기 중에 모델이나 추론 강도만 바꿔도 Codex가 변경을 기록하면 다음 화면 갱신 때 새 값이 보입니다. 기본 갱신 주기는 1초입니다. CLI 버전, 컨텍스트, 기록된 사용 한도, 입력 토큰 캐시 적중률, 호스트 RAM과 마지막 응답 시각도 표시합니다.
 - **활동 추적** — 도구는 이름·상태별 횟수로 묶고, 스킬은 소속 플러그인과 함께 한 줄에 표시합니다. 실행 중인 에이전트와 현재 계획도 볼 수 있습니다.
 - **범위별 설치와 업데이트** — 사용자 또는 프로젝트 범위로 설치하고, 기존 경로·셸 설정을 보존하며 업데이트합니다. 의도하지 않은 다운그레이드는 차단합니다.
 - **진단과 실행 중 제어** — 실제 PTY 시작과 macOS helper 권한을 확인합니다. 세 가지 표시 모드, 한글·영문 출력과 실행 중 단축키를 제공합니다.
@@ -376,10 +388,10 @@ codex plugin marketplace add whchoi98/my-codex-hud --ref main
 codex plugin add codex-hud@codex-hud
 ```
 
-2026-12-06에 새 프로필에서 위 명령으로 공개 `main`의 플러그인 0.9.0을 설치했습니다.
-동봉 설치기로 임시 프로젝트에 HUD 0.9.0을 설치한 뒤 `doctor`에서 PTY 검사가
-통과한 것도 확인했습니다. [검증 기록](docs/verification-0.9.0.md)에서 재현 조건을 확인할 수 있고,
-[0.9.0 릴리스](https://github.com/whchoi98/my-codex-hud/releases/tag/v0.9.0)에서 ZIP을 내려받을 수 있습니다.
+이후 업데이트를 받으려면 `--ref main`을 사용하세요. 새로 설치할 때 공개 버전에 고정하려면
+첫 명령에서 `--ref main`을 `--ref v0.9.0`으로 바꾸세요. 두 번째 명령은 같습니다.
+2026-12-06에 두 방식 모두 새 Codex 프로필에서 등록을 확인했습니다. 릴리스 커밋에서 설치한
+HUD의 버전은 `0.9.0`이었고 `doctor` 결과는 `inline.probe.status: ok`였습니다([검증 기록](docs/verification-0.9.0.md)).
 
 새 Codex 대화에서 HUD 실행 파일 설치를 요청합니다.
 
@@ -403,7 +415,7 @@ $codex-hud-install 현재 프로젝트에만 HUD를 설치하고 해당 범위�
 
 ### 기존 설치 업데이트
 
-플러그인과 동봉 패키지를 먼저 갱신합니다.
+`--ref main`으로 마켓플레이스를 등록했다면 다음 명령으로 플러그인과 동봉 패키지를 갱신하세요.
 
 ```bash
 # 마켓플레이스가 추적하는 소스를 갱신합니다.
@@ -418,7 +430,19 @@ codex plugin add codex-hud@codex-hud
 $codex-hud-install 기존 HUD의 범위·prefix·언어·자동 실행 설정을 유지하면서 업데이트해줘.
 ```
 
-0.7.0 설치 도구는 읽기 전용 `--status`와 설정을 보존하는 `--update`를 제공합니다. npm 실행 전에 설치·동봉 버전을 비교하고, 확인할 수 없는 버전과 의도하지 않은 다운그레이드를 거부합니다. 같은 버전은 재설치하지 않습니다. 사용자 지정 prefix, 명시적인 다운그레이드 요청과 복구 방법은 [설치 안내](plugins/codex-hud/README.md)를 참고합니다.
+설치기는 0.7.0부터 읽기 전용 `--status`와 기존 설정을 유지하는 `--update`를 지원합니다. npm 실행 전에 버전을 비교합니다. 설치된 버전을 확인할 수 없거나 다운그레이드를 승인하지 않았으면 중단하고, 버전이 같으면 다시 설치하지 않습니다. 업데이트 후 `codex-hud --version`으로 버전을 확인하고, 이미 실행 중인 HUD는 다시 시작하세요. 사용자 지정 prefix, 명시적 다운그레이드와 복구 절차는 [설치 안내](plugins/codex-hud/README.md)에 있습니다.
+
+### 릴리스 파일 다운로드
+
+[v0.9.0 릴리스][hud-release]에서 설치 방식에 맞는 파일 하나를 고르세요.
+
+| 파일 | 용도 |
+| --- | --- |
+| [codex-hud-plugin-0.9.0.zip][hud-plugin-zip] | 직접 관리하는 Codex 마켓플레이스에 설치 스킬을 갖춘 플러그인을 등록합니다. |
+| [codex-hud-install-0.9.0.zip][hud-skill-zip] | 단독 스킬만 등록할 때 사용합니다. 폴더 전체를 풀고 [설치 안내](plugins/codex-hud/README.md)를 따르세요. |
+| [my-codex-hud-0.9.0.tgz][hud-cli-tgz] | `npm install -g ./my-codex-hud-0.9.0.tgz`로 CLI를 직접 설치합니다. 셸 자동 실행은 켜지지 않습니다. |
+
+받은 파일의 해시를 [SHA256SUMS.txt][hud-sums]의 해당 항목과 비교하세요. 예를 들어 TGZ는 Linux에서 `sha256sum my-codex-hud-0.9.0.tgz`, macOS에서 `shasum -a 256 my-codex-hud-0.9.0.tgz`로 확인합니다.
 
 ### 단독 스킬 또는 소스 설치
 
@@ -605,7 +629,7 @@ node --experimental-test-coverage --test tests/render.test.js
 npm run package:plugin
 ```
 
-소스 체크아웃의 `.github/workflows/ci.yml`은 Linux·macOS와 Node.js 22/24에서 위 검사를 실행하고, 추적 중인 npm 묶음이 소스와 일치하는지 확인합니다. Linux 작업에는 Zsh를 설치해 셸 테스트도 실행합니다. 배지는 CI 설정 여부를 표시하며 호스팅된 실행의 성공을 뜻하지 않습니다. GitHub 실행은 워크플로를 푸시한 뒤 시작됩니다. 호스팅된 커버리지 보고서는 없습니다.
+빌드 배지는 `main`의 CI 상태를 표시합니다. [v0.9.0 태그 CI][hud-tag-ci]는 Linux·macOS와 Node.js 22·24를 조합한 네 환경에서 모두 통과했습니다. 각 환경에서 Node·설치 테스트와 JavaScript 문법 검사를 실행하고, 동봉한 npm 파일을 태그의 소스와 대조했습니다. Linux에서는 셸 테스트에 Zsh를 사용했습니다. CI는 커버리지 보고서를 게시하지 않습니다.
 
 커버리지 명령은 선택한 렌더링 테스트만 측정합니다. 과거 전체 실행의 PTY 크기 변경 실패는 [0.7.0 검증 기록](docs/verification-0.7.0.md)에 보존했습니다. 현재 테스트는 자식 프로세스가 바뀐 크기로 화면을 표시한 것을 확인한 뒤 페이지 키를 전달합니다.
 
@@ -657,3 +681,10 @@ OpenAI 또는 Anthropic의 공식 제품이 아닌 독립 프로젝트입니다.
 - 유지관리자: [Woo Hyung Choi / whchoi98](https://github.com/whchoi98)입니다.
 - 질문·버그 보고: [GitHub Issues](https://github.com/whchoi98/my-codex-hud/issues)를 사용합니다.
 - 이메일: 공개된 주소가 없어 GitHub Issues로 문의합니다.
+
+[hud-release]: https://github.com/whchoi98/my-codex-hud/releases/tag/v0.9.0
+[hud-plugin-zip]: https://github.com/whchoi98/my-codex-hud/releases/download/v0.9.0/codex-hud-plugin-0.9.0.zip
+[hud-skill-zip]: https://github.com/whchoi98/my-codex-hud/releases/download/v0.9.0/codex-hud-install-0.9.0.zip
+[hud-cli-tgz]: https://github.com/whchoi98/my-codex-hud/releases/download/v0.9.0/my-codex-hud-0.9.0.tgz
+[hud-sums]: https://github.com/whchoi98/my-codex-hud/releases/download/v0.9.0/SHA256SUMS.txt
+[hud-tag-ci]: https://github.com/whchoi98/my-codex-hud/actions/runs/47660025197

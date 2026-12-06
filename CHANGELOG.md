@@ -8,9 +8,15 @@
 
 ## [Unreleased]
 
-아직 기록된 변경 사항이 없습니다.
+### 문서
+
+- README와 릴리스 노트에 `v0.9.0` 고정 설치 방법, 배포 파일별 용도와 SHA-256 확인 방법을 추가했습니다.
 
 ## [0.9.0] - 2026-12-06
+
+[릴리스 노트·다운로드](https://github.com/whchoi98/my-codex-hud/releases/tag/v0.9.0) · [태그 CI](https://github.com/whchoi98/my-codex-hud/actions/runs/47660025197)
+
+릴리스 커밋 `7b08cfa`는 Linux와 macOS에서 Node.js 22·24 검사를 모두 통과했습니다.
 
 ### 변경
 

@@ -50,7 +50,9 @@ codex plugin add codex-hud@codex-hud
 
 저장소 루트의 `.agents/plugins/marketplace.json`이 이 플러그인의
 `plugins/codex-hud` 경로를 가리킵니다. `codex-hud@codex-hud`의 앞부분은
-플러그인 이름, 뒷부분은 마켓플레이스 이름입니다. 갱신은 다음과 같습니다.
+플러그인 이름, 뒷부분은 마켓플레이스 이름입니다. 새로 등록할 때 `--ref main`을 쓰면
+이후 변경을 따라갑니다. 0.9.0에 고정하려면 첫 명령에서 `--ref v0.9.0`을 쓰세요.
+`main`을 추적하는 기존 설치의 갱신 명령은 다음과 같습니다.
 
 ```bash
 codex plugin marketplace upgrade codex-hud
@@ -139,6 +141,9 @@ Node 헤더도 필요합니다. 설치 도구는 네이티브 빌드 출력을 �
 그 프로젝트의 파일을 다시 읽습니다.
 
 ## 다른 환경으로 옮기기
+
+[v0.9.0 릴리스](https://github.com/whchoi98/my-codex-hud/releases/tag/v0.9.0)에서
+필요한 ZIP이나 npm TGZ를 내려받을 수 있습니다. 같은 릴리스의 `SHA256SUMS.txt`로 받은 파일을 확인하세요.
 
 `codex-hud-plugin-0.9.0.zip`에는 `.codex-plugin/plugin.json`과 설치 스킬,
 실행 패키지가 들어 있습니다. Codex 플러그인 가져오기 기능 또는 사용 중인
