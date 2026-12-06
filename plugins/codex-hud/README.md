@@ -57,7 +57,12 @@ codex plugin marketplace upgrade codex-hud
 codex plugin add codex-hud@codex-hud
 ```
 
-**GitHub 설치 확인(2026-09-13):** 공개 `main`에서 위 명령으로 마켓플레이스 등록과
+**GitHub 설치 확인(2026-12-06):** 새 프로필에서 공개 `main`의 플러그인 0.9.0을
+설치하고 활성 상태를 확인했습니다. 동봉 패키지는 체크아웃과 바이트 단위로 일치했고,
+임시 프로젝트에 설치한 `codex-hud`도 `0.9.0`과 `inline.probe.status: ok`를 보고했습니다.
+[0.9.0 검증 기록](../../docs/verification-0.9.0.md)을 참고하세요.
+
+**이전 검증(2026-09-13):** 공개 `main`에서 위 명령으로 마켓플레이스 등록과
 `codex-hud` 플러그인 설치를 확인했습니다. 단독 스킬의 GitHub 다운로드와
 공개본 HUD 설치도 확인했습니다.
 `--scope project`와 `install-skill.py`는 0.6.0부터 제공합니다.

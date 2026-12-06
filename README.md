@@ -49,6 +49,11 @@ codex plugin marketplace add whchoi98/my-codex-hud --ref main
 codex plugin add codex-hud@codex-hud
 ```
 
+Verified on 2026-12-06: these commands installed plugin 0.9.0 from public `main`
+in a fresh profile. Its bundled installer then installed HUD 0.9.0 in a temporary
+project; `doctor` reported a successful PTY probe. See the [verification record](docs/verification-0.9.0.md)
+or download the ZIPs from the [0.9.0 release](https://github.com/whchoi98/my-codex-hud/releases/tag/v0.9.0).
+
 Open a new Codex conversation and request the runtime installation:
 
 ```text
@@ -370,6 +375,11 @@ codex plugin marketplace add whchoi98/my-codex-hud --ref main
 # HUD 설치 플러그인을 설치합니다.
 codex plugin add codex-hud@codex-hud
 ```
+
+2026-12-06에 새 프로필에서 위 명령으로 공개 `main`의 플러그인 0.9.0을 설치했습니다.
+동봉 설치기로 임시 프로젝트에 HUD 0.9.0을 설치한 뒤 `doctor`에서 PTY 검사가
+통과한 것도 확인했습니다. [검증 기록](docs/verification-0.9.0.md)에서 재현 조건을 확인할 수 있고,
+[0.9.0 릴리스](https://github.com/whchoi98/my-codex-hud/releases/tag/v0.9.0)에서 ZIP을 내려받을 수 있습니다.
 
 새 Codex 대화에서 HUD 실행 파일 설치를 요청합니다.
 

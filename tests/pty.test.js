@@ -3,7 +3,7 @@ import { EventEmitter, once } from 'node:events';
 import { constants } from 'node:fs';
 import { access, chmod, copyFile, mkdir, mkdtemp, readFile, realpath, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { tmpdir } from 'node:os';
+import { constants as osConstants, tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -794,7 +794,10 @@ exports.spawn = (file, args, options) => {
   assert.equal(status.available, false);
   assert.equal(status.probe.status, 'timeout');
   const exit = await f.native.state.exited;
-  assert.equal(exit.signal, 9);
+  // The adapter requests SIGKILL; node-pty also sends SIGHUP when destroy()
+  // closes the PTY. Either can be the observed exit signal on macOS.
+  const { SIGKILL, SIGHUP } = osConstants.signals;
+  assert.ok([SIGKILL, SIGHUP].includes(exit.signal), `unexpected probe exit signal: ${exit.signal}`);
   assert.throws(() => process.kill(f.native.state.child.pid, 0), { code: 'ESRCH' });
 });
 

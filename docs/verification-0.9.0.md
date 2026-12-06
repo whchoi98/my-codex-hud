@@ -26,7 +26,20 @@ model name at 40 columns, per-turn versus cumulative tokens and missing cache da
 | Linked command's `doctor --json --bundle …` | `inline.available: true`, `inline.probe.status: ok`, bundle `same` |
 | Distribution checks | Lengths and contents of both ZIP listings, SHA-256 of the TGZ, embedded version, changelog and packaged files compared with the checkout |
 
-These results are local. No macOS or hosted GitHub CI run was performed for this change.
+On 2026-12-06 two separate temporary profiles registered the local checkout and
+the GitHub marketplace, respectively. The GitHub profile fetched public `main`
+at `874ee8d2713b5ea707f86e3286ebcd5aeba72fd7`; `plugin list` showed 0.9.0
+installed and enabled. Its cached TGZ matched that checkout byte for byte.
+The downloaded installer then installed HUD 0.9.0 into a disposable project
+with `--scope project --shell none`. The installed executable reported 0.9.0;
+its doctor returned `inline.available: true`, probe `ok` and bundle `same`.
+
+The [first hosted CI run](https://github.com/whchoi98/my-codex-hud/actions/runs/47659438283)
+passed on Linux (Node 22 and 24) and macOS (Node 22). On macOS/Node 24 the timed-out
+PTY child exited with `SIGHUP` during cleanup; the test required `SIGKILL`.
+The adapter requests `SIGKILL` and node-pty also sends `SIGHUP` on close. The
+test now accepts those two signals and still requires the child PID to be gone.
+See the [release notes](https://github.com/whchoi98/my-codex-hud/releases/tag/v0.9.0) for CI on the tagged revision.
 
 ## 한국어
 
@@ -52,4 +65,17 @@ These results are local. No macOS or hosted GitHub CI run was performed for this
 | 연결된 명령의 `doctor --json --bundle …` | `inline.available: true`, `inline.probe.status: ok`, 동봉 버전 `same` |
 | 배포 파일 | 두 ZIP의 파일 목록·내용, TGZ의 SHA-256·버전·변경 이력 및 동봉 파일을 체크아웃과 비교 |
 
-이번 변경은 로컬에서 검증했습니다. macOS와 GitHub CI는 실행하지 않았습니다.
+2026-12-06에 임시 프로필 두 개를 만들어 하나는 로컬 체크아웃에서, 다른 하나는
+GitHub 마켓플레이스에서 플러그인을 등록했습니다. GitHub 프로필이 받은 공개 `main`은
+`874ee8d2713b5ea707f86e3286ebcd5aeba72fd7`이었으며, `plugin list`에서 0.9.0의
+설치·활성 상태를 확인했습니다. 캐시의 TGZ는 이 커밋의 동봉 파일과 바이트 단위로
+일치했습니다. 내려받은 설치기에 `--scope project --shell none`을 지정해 임시
+프로젝트에 설치한 실행 파일은 버전 0.9.0, `inline.available: true`, 프로브 `ok`,
+동봉 버전 비교 `same`을 보고했습니다.
+
+[첫 GitHub CI 실행](https://github.com/whchoi98/my-codex-hud/actions/runs/47659438283)에서
+Linux의 Node 22·24와 macOS의 Node 22가 통과했습니다. macOS·Node 24에서는
+시간 초과된 PTY 자식이 정리 중 `SIGHUP`으로 종료됐는데, 테스트가 `SIGKILL`만
+허용해 실패했습니다. 어댑터는 `SIGKILL`을 요청하고 node-pty도 PTY를 닫을 때
+`SIGHUP`을 보냅니다. 테스트에서 이 두 신호를 허용하되 자식 PID가 사라졌는지는
+계속 검사합니다. 태그된 커밋의 CI 결과는 [릴리스 노트](https://github.com/whchoi98/my-codex-hud/releases/tag/v0.9.0)에서 확인할 수 있습니다.

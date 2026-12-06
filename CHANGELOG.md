@@ -171,3 +171,6 @@
 - 모델·추론 수준, 컨텍스트, 사용 한도, 누적 토큰, 도구 실행, 에이전트 상태 집계, 작업 계획과 Git 상태를 표시합니다.
 - 별도 터미널 모니터링과 tmux에서 Codex와 HUD를 함께 실행하는 방식을 지원합니다.
 - 전체·간단·최소 표시 모드, 한글·영문, 색상·ASCII와 너비 설정을 제공합니다.
+
+[Unreleased]: https://github.com/whchoi98/my-codex-hud/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/whchoi98/my-codex-hud/compare/26e8fffe0b2f353104ca6011a26385b4a6657a29...v0.9.0
