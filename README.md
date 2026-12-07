@@ -60,8 +60,8 @@ codex plugin add codex-hud@codex-hud
 
 Use `--ref main` to follow updates. To pin a new installation to the published
 release, use `--ref v0.9.1` in the first command; the second command stays the same.
-See the [release notes][hud-release] for this version's installation checks. The
-[0.9.0 verification record](docs/verification-0.9.0.md) covers the previous release.
+On 2026-12-07 a fresh Codex profile installed `0.9.1` from public `main` at `0d0a716`.
+The project installation reported `0.9.1` and `inline.probe.status: ok`. For checks on the pinned tag, see the [release notes][hud-release].
 
 Open a new Codex conversation and request the runtime installation:
 
@@ -267,7 +267,8 @@ my-codex-hud/
 ├── scripts/package-plugin.py        # npm bundle and ZIP generation
 ├── tests/                           # Node and Python regression tests
 ├── docs/                            # Architecture, references and runbooks
-└── my-codex-hud.png                  # README screenshot
+│   └── images/                      # English and Korean HUD captures and demo previews
+└── my-codex-hud.png                 # Earlier inline terminal capture
 ```
 
 ```mermaid
@@ -299,7 +300,7 @@ node --experimental-test-coverage --test tests/render.test.js
 npm run package:plugin
 ```
 
-The build badge tracks the CI workflow on `main`. The [v0.9.0 tag run][hud-tag-ci] passed on Linux and macOS with Node.js 22 and 24. Each job ran the Node and installer suites, checked JavaScript syntax and compared the bundled npm files with the tagged source. Linux jobs installed Zsh for the shell tests. CI does not publish a coverage report.
+The build badge tracks `main`; the [v0.9.1 release notes][hud-release] link to CI for this release. The [v0.9.0 tag run][hud-tag-ci] passed on Linux and macOS with Node.js 22 and 24. Each job ran the Node and installer suites, checked JavaScript syntax and compared the bundled npm files with the tagged source. Linux jobs installed Zsh for the shell tests. CI does not publish a coverage report.
 
 The coverage command reports only the selected rendering tests. The [0.7.0 verification record](docs/verification-0.7.0.md) preserves the earlier full-suite PTY resize failure; the test now waits for the resized child viewport before sending page keys.
 
@@ -408,8 +409,8 @@ codex plugin add codex-hud@codex-hud
 
 이후 업데이트를 받으려면 `--ref main`을 사용하세요. 새로 설치할 때 공개 버전에 고정하려면
 첫 명령에서 `--ref main`을 `--ref v0.9.1`으로 바꾸세요. 두 번째 명령은 같습니다.
-이번 버전의 설치 확인 결과는 [릴리스 노트][hud-release]에, 이전 버전의 결과는
-[0.9.0 검증 기록](docs/verification-0.9.0.md)에 있습니다.
+2026-12-07에 새 Codex 프로필로 공개 `main`의 `0d0a716`에서 `0.9.1`을 설치했습니다.
+프로젝트에 설치한 실행 파일은 버전 `0.9.1`, PTY 진단은 `inline.probe.status: ok`였습니다. 고정 태그의 검증 결과는 [릴리스 노트][hud-release]에 있습니다.
 
 새 Codex 대화에서 HUD 실행 파일 설치를 요청합니다.
 
@@ -615,7 +616,8 @@ my-codex-hud/
 ├── scripts/package-plugin.py        # npm 번들과 ZIP 생성
 ├── tests/                           # Node·Python 회귀 테스트
 ├── docs/                            # 아키텍처·참조·런북
-└── my-codex-hud.png                  # README 스크린샷
+│   └── images/                      # 한글·영문 HUD 캡처와 데모 이미지
+└── my-codex-hud.png                 # 이전 버전의 inline 터미널 캡처
 ```
 
 ```mermaid
@@ -647,7 +649,7 @@ node --experimental-test-coverage --test tests/render.test.js
 npm run package:plugin
 ```
 
-빌드 배지는 `main`의 CI 상태를 표시합니다. [v0.9.0 태그 CI][hud-tag-ci]는 Linux·macOS와 Node.js 22·24를 조합한 네 환경에서 모두 통과했습니다. 각 환경에서 Node·설치 테스트와 JavaScript 문법 검사를 실행하고, 동봉한 npm 파일을 태그의 소스와 대조했습니다. Linux에서는 셸 테스트에 Zsh를 사용했습니다. CI는 커버리지 보고서를 게시하지 않습니다.
+빌드 배지는 `main`의 CI 상태를 표시하며, 이번 릴리스의 CI 실행은 [v0.9.1 릴리스 노트][hud-release]에서 확인할 수 있습니다. [v0.9.0 태그 CI][hud-tag-ci]는 Linux·macOS와 Node.js 22·24를 조합한 네 환경에서 모두 통과했습니다. 각 환경에서 Node·설치 테스트와 JavaScript 문법 검사를 실행하고, 동봉한 npm 파일을 태그의 소스와 대조했습니다. Linux에서는 셸 테스트에 Zsh를 사용했습니다. CI는 커버리지 보고서를 게시하지 않습니다.
 
 커버리지 명령은 선택한 렌더링 테스트만 측정합니다. 과거 전체 실행의 PTY 크기 변경 실패는 [0.7.0 검증 기록](docs/verification-0.7.0.md)에 보존했습니다. 현재 테스트는 자식 프로세스가 바뀐 크기로 화면을 표시한 것을 확인한 뒤 페이지 키를 전달합니다.
 
