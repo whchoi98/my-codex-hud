@@ -74,7 +74,7 @@ Generated outputs:
 Do not edit these files by hand. The asset archive and metadata are tracked;
 `dist/` is ignored. The package script also copies the root MIT license into
 the plugin. Run this check from the source root to verify versions, checksum,
-and bundled documentation, including the README screenshot:
+and bundled documentation, including the README's terminal captures and demo images:
 
 ```bash
 python3 -B - <<'PY'
@@ -95,7 +95,7 @@ with tarfile.open(archive, "r:gz") as package:
     documents = [Path(name) for name in (
         ".nvmrc", "README.md", "CHANGELOG.md", "CONTRIBUTING.md", "AGENTS.md",
         "plugins/codex-hud/README.md", "my-codex-hud.png",
-    )] + sorted(Path("docs").rglob("*.md"))
+    )] + sorted(Path("docs").rglob("*.md")) + sorted(Path("docs/images").glob("*.png"))
     for path in documents:
         assert package.extractfile(f"package/{path}").read() == path.read_bytes(), path
 print(f"Verified HUD {version}: {metadata['sha256']}")
@@ -263,7 +263,7 @@ node bin/codex-hud.js --version
 이 파일들은 직접 편집하지 않습니다. 자산 아카이브와 메타데이터는 Git에
 포함하며 `dist/`는 제외합니다. 패키징 스크립트는 루트 MIT 라이선스도
 플러그인에 복사합니다. 소스 루트에서 다음 검사로 버전·체크섬·동봉 문서와
-README 스크린샷을 확인합니다.
+README에 넣은 터미널 캡처와 데모 이미지도 확인합니다.
 
 ```bash
 python3 -B - <<'PY'
@@ -282,9 +282,9 @@ assert version == lock["version"] == lock["packages"][""]["version"]
 assert version == manifest["version"] == metadata["version"]
 with tarfile.open(archive, "r:gz") as package:
     documents = [Path(name) for name in (
-        "README.md", "CHANGELOG.md", "CONTRIBUTING.md", "AGENTS.md",
+        ".nvmrc", "README.md", "CHANGELOG.md", "CONTRIBUTING.md", "AGENTS.md",
         "plugins/codex-hud/README.md", "my-codex-hud.png",
-    )] + sorted(Path("docs").rglob("*.md"))
+    )] + sorted(Path("docs").rglob("*.md")) + sorted(Path("docs/images").glob("*.png"))
     for path in documents:
         assert package.extractfile(f"package/{path}").read() == path.read_bytes(), path
 print(f"Verified HUD {version}: {metadata['sha256']}")

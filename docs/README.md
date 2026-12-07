@@ -6,7 +6,7 @@
 ## English
 
 - [Architecture](architecture.md): session data and terminal rendering.
-- [HUD screenshot](../my-codex-hud.png): an actual terminal view of the HUD beneath Codex.
+- [Full HUD capture](images/session-hud-en.png): a completed example session after changing model and reasoning effort. The [earlier inline capture](../my-codex-hud.png) shows where the HUD sits beneath the prompt.
 - [Onboarding](onboarding.md): prerequisites and development commands.
 - [Implementation references](reference/INDEX.md): code entrypoints and invariants.
 - [Installation internals](reference/installation.md): diagnostics, version guards, saved state, updates, and native helper recovery.
@@ -28,7 +28,7 @@ the time. They are not rewritten to claim validation of a newer release.
 ## 한국어
 
 - [아키텍처](architecture.md): 세션 데이터와 터미널 렌더링.
-- [HUD 스크린샷](../my-codex-hud.png): Codex 아래 HUD가 표시된 실제 터미널 화면.
+- [Full HUD 캡처](images/session-hud-ko.png): 예제 세션에서 턴을 마친 뒤 모델과 추론 강도를 바꾼 화면. [이전 버전의 inline 캡처](../my-codex-hud.png)에서는 입력창과 HUD의 위치를 볼 수 있습니다.
 - [온보딩](onboarding.md): 준비 사항과 개발 명령.
 - [구현 참조](reference/INDEX.md): 코드 진입점과 유지해야 할 조건.
 - [설치 내부 동작](reference/installation.md): 진단, 버전 차단, 설정 저장, 업데이트와 네이티브 helper 복구.

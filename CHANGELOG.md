@@ -8,9 +8,16 @@
 
 ## [Unreleased]
 
+아직 기록된 변경 사항이 없습니다.
+
+## [0.9.1] - 2026-12-07
+
+[릴리스 노트·다운로드](https://github.com/whchoi98/my-codex-hud/releases/tag/v0.9.1)
+
 ### 문서
 
-- README와 릴리스 노트에 `v0.9.0` 고정 설치 방법, 배포 파일별 용도와 SHA-256 확인 방법을 추가했습니다.
+- 영문·국문 README에 새 턴 없이 모델과 추론 강도를 바꾼 실제 HUD 캡처를 실었습니다. Codex 입력창 아래에 HUD가 놓인 화면과 오프라인 데모도 함께 볼 수 있습니다.
+- README와 릴리스 노트에서 특정 버전에 고정하는 설치 명령, 플러그인·단독 스킬·CLI 배포 파일의 차이와 SHA-256 확인 방법을 안내합니다. HUD 실행 코드와 의존성은 0.9.0과 같습니다.
 
 ## [0.9.0] - 2026-12-06
 
@@ -178,5 +185,6 @@
 - 별도 터미널 모니터링과 tmux에서 Codex와 HUD를 함께 실행하는 방식을 지원합니다.
 - 전체·간단·최소 표시 모드, 한글·영문, 색상·ASCII와 너비 설정을 제공합니다.
 
-[Unreleased]: https://github.com/whchoi98/my-codex-hud/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/whchoi98/my-codex-hud/compare/v0.9.1...HEAD
+[0.9.1]: https://github.com/whchoi98/my-codex-hud/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/whchoi98/my-codex-hud/compare/26e8fffe0b2f353104ca6011a26385b4a6657a29...v0.9.0

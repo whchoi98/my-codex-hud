@@ -1,6 +1,6 @@
 # Codex HUD
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![Build: CI on main](https://img.shields.io/github/actions/workflow/status/whchoi98/my-codex-hud/ci.yml?branch=main&label=build)](https://github.com/whchoi98/my-codex-hud/actions/workflows/ci.yml?query=branch%3Amain) [![Version: 0.9.0](https://img.shields.io/badge/version-0.9.0-blue)](https://github.com/whchoi98/my-codex-hud/releases/tag/v0.9.0) [![English](https://img.shields.io/badge/lang-English-blue)](#english) [![한국어](https://img.shields.io/badge/lang-%ED%95%9C%EA%B5%AD%EC%96%B4-red)](#한국어)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![Build: CI on main](https://img.shields.io/github/actions/workflow/status/whchoi98/my-codex-hud/ci.yml?branch=main&label=build)](https://github.com/whchoi98/my-codex-hud/actions/workflows/ci.yml?query=branch%3Amain) [![Version: 0.9.1](https://img.shields.io/badge/version-0.9.1-blue)](https://github.com/whchoi98/my-codex-hud/releases/tag/v0.9.1) [![English](https://img.shields.io/badge/lang-English-blue)](#english) [![한국어](https://img.shields.io/badge/lang-%ED%95%9C%EA%B5%AD%EC%96%B4-red)](#한국어)
 
 A live terminal HUD for Codex CLI, powered by local session logs. / 로컬 세션 기록으로 Codex CLI의 작업 상태를 실시간 표시하는 터미널 HUD입니다.
 
@@ -12,9 +12,18 @@ A live terminal HUD for Codex CLI, powered by local session logs. / 로컬 세�
 
 Monitor Codex CLI's model, context, usage and activity from local rollout JSONL files without making account API requests. Run Codex above a fixed HUD, or watch an existing session from another terminal.
 
-![Full HUD showing model, usage, resources, tools, skills and the last turn](docs/images/full-hud-en.png)
+![Full HUD after switching to gpt-5.2 at xhigh: context and cache hit rate, host RAM, one completed tool call, the installer skill and last-turn tokens](docs/images/session-hud-en.png)
 
-The preview uses offline demo data. Run `codex-hud demo --preset full --width 140 --no-color` to try it. The [earlier live screenshot](my-codex-hud.png) shows how the HUD sits below Codex. See the [documentation index](docs/README.md) for architecture, operations and verification.
+This terminal capture shows `codex-hud status --preset full` after a turn finished. Without starting another turn, we switched from `gpt-5.1` to `gpt-5.2`, then from `high` to `xhigh`. The first line updated after each change. The local example provider supplied the token counts and reported no account limits; the output rate is not a model benchmark.
+
+<details>
+<summary>See the HUD beneath the Codex prompt</summary>
+
+![Earlier inline terminal capture with the Codex prompt above the HUD](my-codex-hud.png)
+
+</details>
+
+To explore account limits, agents and plans without a session, run `codex-hud demo --preset full --width 140 --no-color` ([demo preview](docs/images/full-hud-en.png)). See the [documentation index](docs/README.md) for architecture, operations and verification.
 
 ## Features
 
@@ -50,9 +59,9 @@ codex plugin add codex-hud@codex-hud
 ```
 
 Use `--ref main` to follow updates. To pin a new installation to the published
-release, use `--ref v0.9.0` in the first command; the second command stays the same.
-Both refs were tested in fresh Codex profiles on 2026-12-06. The runtime installed from the release
-commit reported `0.9.0` and `inline.probe.status: ok` ([verification record](docs/verification-0.9.0.md)).
+release, use `--ref v0.9.1` in the first command; the second command stays the same.
+See the [release notes][hud-release] for this version's installation checks. The
+[0.9.0 verification record](docs/verification-0.9.0.md) covers the previous release.
 
 Open a new Codex conversation and request the runtime installation:
 
@@ -95,15 +104,15 @@ Since 0.7.0 the installer has supported read-only `--status` and `--update` with
 
 ### Release downloads
 
-Choose one archive from the [v0.9.0 release][hud-release]:
+Choose one archive from the [v0.9.1 release][hud-release]:
 
 | File | When to use it |
 | --- | --- |
-| [codex-hud-plugin-0.9.0.zip][hud-plugin-zip] | You manage a local Codex marketplace and want the plugin with its installation skill. |
-| [codex-hud-install-0.9.0.zip][hud-skill-zip] | You want to register only the standalone skill. Extract the complete folder, then follow the [installer guide](plugins/codex-hud/README.md). |
-| [my-codex-hud-0.9.0.tgz][hud-cli-tgz] | You want the CLI directly: `npm install -g ./my-codex-hud-0.9.0.tgz`. This does not enable shell autostart. |
+| [codex-hud-plugin-0.9.1.zip][hud-plugin-zip] | You manage a local Codex marketplace and want the plugin with its installation skill. |
+| [codex-hud-install-0.9.1.zip][hud-skill-zip] | You want to register only the standalone skill. Extract the complete folder, then follow the [installer guide](plugins/codex-hud/README.md). |
+| [my-codex-hud-0.9.1.tgz][hud-cli-tgz] | You want the CLI directly: `npm install -g ./my-codex-hud-0.9.1.tgz`. This does not enable shell autostart. |
 
-Check the file you downloaded against [SHA256SUMS.txt][hud-sums]. For example, use `sha256sum my-codex-hud-0.9.0.tgz` on Linux or `shasum -a 256 my-codex-hud-0.9.0.tgz` on macOS.
+Check the file you downloaded against [SHA256SUMS.txt][hud-sums]. For example, use `sha256sum my-codex-hud-0.9.1.tgz` on Linux or `shasum -a 256 my-codex-hud-0.9.1.tgz` on macOS.
 
 ### Standalone skill or source installation
 
@@ -137,7 +146,7 @@ Choose the command for your workflow:
 ```bash
 # Show the installed version.
 codex-hud --version
-# Expected output: 0.9.0
+# Expected output: 0.9.1
 
 # Preview a Korean HUD without a saved session.
 codex-hud demo --language ko --no-color
@@ -351,9 +360,18 @@ This is an independent project, not an official OpenAI or Anthropic product. Rea
 
 계정 API 요청 없이 로컬 rollout JSONL 파일에서 Codex CLI의 모델·컨텍스트·사용량·활동 정보를 확인합니다. Codex 아래에 HUD를 고정하거나 별도 터미널에서 기존 세션을 모니터링합니다.
 
-![모델·사용량·자원·도구·스킬·마지막 턴을 보여 주는 full HUD](docs/images/full-hud-ko.png)
+![gpt-5.2와 xhigh로 바꾼 뒤의 full HUD. 컨텍스트와 캐시 적중률, 호스트 RAM, 완료한 도구 호출 한 건, 설치 스킬과 마지막 턴 토큰이 보입니다.](docs/images/session-hud-ko.png)
 
-미리보기는 오프라인 데모 데이터를 사용합니다. `codex-hud demo --preset full --width 140 --no-color`로 직접 실행하거나, [이전 버전의 실제 화면](my-codex-hud.png)에서 Codex 아래에 HUD가 배치되는 모습을 확인하세요. 아키텍처·운영·검증 자료는 [문서 목차](docs/README.md)에서 확인합니다.
+턴이 끝난 뒤 터미널에서 `codex-hud status --preset full`을 실행해 캡처했습니다. 새 턴을 시작하지 않고 모델을 `gpt-5.1`에서 `gpt-5.2`로, 추론 강도를 `high`에서 `xhigh`로 바꾸자 첫 줄에 각각 반영됐습니다. 토큰 수는 로컬 예제 서버가 보낸 값이고, 이 서버는 계정 한도를 제공하지 않습니다. 화면의 출력 속도는 모델 성능을 측정한 값이 아닙니다.
+
+<details>
+<summary>Codex 입력창 아래에 HUD가 놓인 화면 보기</summary>
+
+![Codex 입력창과 그 아래 HUD를 함께 캡처한 이전 버전의 터미널 화면](my-codex-hud.png)
+
+</details>
+
+세션 없이 계정 한도·에이전트·계획까지 보려면 `codex-hud demo --preset full --width 140 --no-color`를 실행하세요([데모 화면](docs/images/full-hud-ko.png)). 아키텍처·운영·검증 자료는 [문서 목차](docs/README.md)에 있습니다.
 
 ## 주요 기능
 
@@ -389,9 +407,9 @@ codex plugin add codex-hud@codex-hud
 ```
 
 이후 업데이트를 받으려면 `--ref main`을 사용하세요. 새로 설치할 때 공개 버전에 고정하려면
-첫 명령에서 `--ref main`을 `--ref v0.9.0`으로 바꾸세요. 두 번째 명령은 같습니다.
-2026-12-06에 두 방식 모두 새 Codex 프로필에서 등록을 확인했습니다. 릴리스 커밋에서 설치한
-HUD의 버전은 `0.9.0`이었고 `doctor` 결과는 `inline.probe.status: ok`였습니다([검증 기록](docs/verification-0.9.0.md)).
+첫 명령에서 `--ref main`을 `--ref v0.9.1`으로 바꾸세요. 두 번째 명령은 같습니다.
+이번 버전의 설치 확인 결과는 [릴리스 노트][hud-release]에, 이전 버전의 결과는
+[0.9.0 검증 기록](docs/verification-0.9.0.md)에 있습니다.
 
 새 Codex 대화에서 HUD 실행 파일 설치를 요청합니다.
 
@@ -434,15 +452,15 @@ $codex-hud-install 기존 HUD의 범위·prefix·언어·자동 실행 설정을
 
 ### 릴리스 파일 다운로드
 
-[v0.9.0 릴리스][hud-release]에서 설치 방식에 맞는 파일 하나를 고르세요.
+[v0.9.1 릴리스][hud-release]에서 설치 방식에 맞는 파일 하나를 고르세요.
 
 | 파일 | 용도 |
 | --- | --- |
-| [codex-hud-plugin-0.9.0.zip][hud-plugin-zip] | 직접 관리하는 Codex 마켓플레이스에 설치 스킬을 갖춘 플러그인을 등록합니다. |
-| [codex-hud-install-0.9.0.zip][hud-skill-zip] | 단독 스킬만 등록할 때 사용합니다. 폴더 전체를 풀고 [설치 안내](plugins/codex-hud/README.md)를 따르세요. |
-| [my-codex-hud-0.9.0.tgz][hud-cli-tgz] | `npm install -g ./my-codex-hud-0.9.0.tgz`로 CLI를 직접 설치합니다. 셸 자동 실행은 켜지지 않습니다. |
+| [codex-hud-plugin-0.9.1.zip][hud-plugin-zip] | 직접 관리하는 Codex 마켓플레이스에 설치 스킬을 갖춘 플러그인을 등록합니다. |
+| [codex-hud-install-0.9.1.zip][hud-skill-zip] | 단독 스킬만 등록할 때 사용합니다. 폴더 전체를 풀고 [설치 안내](plugins/codex-hud/README.md)를 따르세요. |
+| [my-codex-hud-0.9.1.tgz][hud-cli-tgz] | `npm install -g ./my-codex-hud-0.9.1.tgz`로 CLI를 직접 설치합니다. 셸 자동 실행은 켜지지 않습니다. |
 
-받은 파일의 해시를 [SHA256SUMS.txt][hud-sums]의 해당 항목과 비교하세요. 예를 들어 TGZ는 Linux에서 `sha256sum my-codex-hud-0.9.0.tgz`, macOS에서 `shasum -a 256 my-codex-hud-0.9.0.tgz`로 확인합니다.
+받은 파일의 해시를 [SHA256SUMS.txt][hud-sums]의 해당 항목과 비교하세요. 예를 들어 TGZ는 Linux에서 `sha256sum my-codex-hud-0.9.1.tgz`, macOS에서 `shasum -a 256 my-codex-hud-0.9.1.tgz`로 확인합니다.
 
 ### 단독 스킬 또는 소스 설치
 
@@ -476,7 +494,7 @@ codex-hud doctor
 ```bash
 # 설치된 버전을 확인합니다.
 codex-hud --version
-# 예상 출력: 0.9.0
+# 예상 출력: 0.9.1
 
 # 저장된 세션 없이 한글 HUD를 미리 봅니다.
 codex-hud demo --language ko --no-color
@@ -682,9 +700,9 @@ OpenAI 또는 Anthropic의 공식 제품이 아닌 독립 프로젝트입니다.
 - 질문·버그 보고: [GitHub Issues](https://github.com/whchoi98/my-codex-hud/issues)를 사용합니다.
 - 이메일: 공개된 주소가 없어 GitHub Issues로 문의합니다.
 
-[hud-release]: https://github.com/whchoi98/my-codex-hud/releases/tag/v0.9.0
-[hud-plugin-zip]: https://github.com/whchoi98/my-codex-hud/releases/download/v0.9.0/codex-hud-plugin-0.9.0.zip
-[hud-skill-zip]: https://github.com/whchoi98/my-codex-hud/releases/download/v0.9.0/codex-hud-install-0.9.0.zip
-[hud-cli-tgz]: https://github.com/whchoi98/my-codex-hud/releases/download/v0.9.0/my-codex-hud-0.9.0.tgz
-[hud-sums]: https://github.com/whchoi98/my-codex-hud/releases/download/v0.9.0/SHA256SUMS.txt
+[hud-release]: https://github.com/whchoi98/my-codex-hud/releases/tag/v0.9.1
+[hud-plugin-zip]: https://github.com/whchoi98/my-codex-hud/releases/download/v0.9.1/codex-hud-plugin-0.9.1.zip
+[hud-skill-zip]: https://github.com/whchoi98/my-codex-hud/releases/download/v0.9.1/codex-hud-install-0.9.1.zip
+[hud-cli-tgz]: https://github.com/whchoi98/my-codex-hud/releases/download/v0.9.1/my-codex-hud-0.9.1.tgz
+[hud-sums]: https://github.com/whchoi98/my-codex-hud/releases/download/v0.9.1/SHA256SUMS.txt
 [hud-tag-ci]: https://github.com/whchoi98/my-codex-hud/actions/runs/47660025197

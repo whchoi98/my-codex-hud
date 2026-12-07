@@ -51,7 +51,7 @@ codex plugin add codex-hud@codex-hud
 저장소 루트의 `.agents/plugins/marketplace.json`이 이 플러그인의
 `plugins/codex-hud` 경로를 가리킵니다. `codex-hud@codex-hud`의 앞부분은
 플러그인 이름, 뒷부분은 마켓플레이스 이름입니다. 새로 등록할 때 `--ref main`을 쓰면
-이후 변경을 따라갑니다. 0.9.0에 고정하려면 첫 명령에서 `--ref v0.9.0`을 쓰세요.
+이후 변경을 따라갑니다. 0.9.1에 고정하려면 첫 명령에서 `--ref v0.9.1`을 쓰세요.
 `main`을 추적하는 기존 설치의 갱신 명령은 다음과 같습니다.
 
 ```bash
@@ -142,14 +142,14 @@ Node 헤더도 필요합니다. 설치 도구는 네이티브 빌드 출력을 �
 
 ## 다른 환경으로 옮기기
 
-[v0.9.0 릴리스](https://github.com/whchoi98/my-codex-hud/releases/tag/v0.9.0)에서
+[v0.9.1 릴리스](https://github.com/whchoi98/my-codex-hud/releases/tag/v0.9.1)에서
 필요한 ZIP이나 npm TGZ를 내려받을 수 있습니다. 같은 릴리스의 `SHA256SUMS.txt`로 받은 파일을 확인하세요.
 
-`codex-hud-plugin-0.9.0.zip`에는 `.codex-plugin/plugin.json`과 설치 스킬,
+`codex-hud-plugin-0.9.1.zip`에는 `.codex-plugin/plugin.json`과 설치 스킬,
 실행 패키지가 들어 있습니다. Codex 플러그인 가져오기 기능 또는 사용 중인
 로컬 마켓플레이스에 등록할 수 있습니다. 이 플러그인의 식별자는 `codex-hud`입니다.
 
-스킬만 사용하려면 `codex-hud-install-0.9.0.zip`을 풀고
+스킬만 사용하려면 `codex-hud-install-0.9.1.zip`을 풀고
 `codex-hud-install` 폴더 안에서 아래 중 원하는 범위를 선택합니다.
 미리 보려면 `--dry-run`을 추가합니다.
 
