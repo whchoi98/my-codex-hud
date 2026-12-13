@@ -60,7 +60,10 @@ codex plugin marketplace upgrade codex-hud
 codex plugin add codex-hud@codex-hud
 ```
 
-**GitHub 설치 확인(2026-12-07):** 새 Codex 프로필에 공개 `main`의 `0d0a716`에서 플러그인 0.9.1을 설치했습니다.
+**GitHub 설치 확인(2026-12-13):** Codex CLI `0.177.4`의 새 프로필로 공개 `main`의 `a483838`에서 플러그인 `0.9.2`를 설치했습니다. 등록된 호출명은 `$codex-hud:codex-hud-install`이었습니다.
+동봉된 설치기로 임시 프로젝트에 설치한 실행 파일은 `0.9.2`였고, `doctor --json`은 `inline.available: true`와 `inline.probe.status: ok`를 보고했습니다. 고정 태그의 검증 결과는 [v0.9.2 릴리스 노트](https://github.com/whchoi98/my-codex-hud/releases/tag/v0.9.2)에 있습니다.
+
+**이전 검증(2026-12-07):** 새 Codex 프로필에 공개 `main`의 `0d0a716`에서 플러그인 0.9.1을 설치했습니다.
 동봉한 패키지를 임시 프로젝트에 설치한 뒤 `codex-hud --version`에서 `0.9.1`, `doctor`에서 `inline.probe.status: ok`를 확인했습니다.
 고정 태그의 검증 결과는 [v0.9.1 릴리스 노트](https://github.com/whchoi98/my-codex-hud/releases/tag/v0.9.1)에 있습니다.
 

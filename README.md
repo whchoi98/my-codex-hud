@@ -60,8 +60,8 @@ codex plugin add codex-hud@codex-hud
 
 Use `--ref main` to follow updates. To pin a new installation to the published
 release, use `--ref v0.9.2` in the first command; the second command stays the same.
-On 2026-12-07 a fresh Codex profile installed `0.9.1` from public `main` at `0d0a716`.
-The project installation reported `0.9.1` and `inline.probe.status: ok`. For checks on the pinned tag, see the [v0.9.1 release notes](https://github.com/whchoi98/my-codex-hud/releases/tag/v0.9.1).
+On 2026-12-13 a fresh Codex CLI `0.177.4` profile registered the plugin from public `main` at `a483838`.
+The bundled installer installed HUD `0.9.2` in a temporary project, and its PTY probe reported `ok`. See the [release notes][hud-release] for the pinned tag and the [installer guide](plugins/codex-hud/README.md) for earlier checks.
 
 After registering the plugin, open a new Codex conversation. Include the plugin name when you invoke its installation skill:
 
@@ -415,8 +415,8 @@ codex plugin add codex-hud@codex-hud
 
 이후 업데이트를 받으려면 `--ref main`을 사용하세요. 새로 설치할 때 공개 버전에 고정하려면
 첫 명령에서 `--ref main`을 `--ref v0.9.2`로 바꾸세요. 두 번째 명령은 같습니다.
-2026-12-07에 새 Codex 프로필로 공개 `main`의 `0d0a716`에서 `0.9.1`을 설치했습니다.
-프로젝트에 설치한 실행 파일은 버전 `0.9.1`, PTY 진단은 `inline.probe.status: ok`였습니다. 고정 태그의 검증 결과는 [v0.9.1 릴리스 노트](https://github.com/whchoi98/my-codex-hud/releases/tag/v0.9.1)에 있습니다.
+2026-12-13에 Codex CLI `0.177.4`의 새 프로필로 공개 `main`의 `a483838`에서 플러그인을 등록했습니다.
+동봉된 설치기로 임시 프로젝트에 설치한 HUD는 `0.9.2`였고 PTY 진단은 `ok`였습니다. 고정 태그의 검증 결과는 [릴리스 노트][hud-release]에, 이전 검증 기록은 [설치 안내](plugins/codex-hud/README.md)에 있습니다.
 
 플러그인을 등록한 뒤 새 Codex 대화를 여세요. 설치 스킬을 호출할 때는 플러그인 이름까지 적습니다.
 
