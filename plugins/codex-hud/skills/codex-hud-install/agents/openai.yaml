@@ -1,4 +1,4 @@
 interface:
   display_name: "Codex HUD 설치·업데이트"
   short_description: "사용자·프로젝트별 HUD 상태 진단, 설정을 보존하는 업데이트와 설치"
-  default_prompt: "$codex-hud-install 기존 HUD 설치 상태와 동봉 버전을 비교해줘."
+  default_prompt: "기존 Codex HUD 설치 상태와 이 스킬에 동봉된 HUD 버전을 비교해줘."

@@ -14,20 +14,21 @@ HUD npm 패키지를 포함하므로 원본 프로젝트 폴더 없이도 사용
 
 ## 사용
 
-플러그인 또는 스킬을 등록한 뒤 새 Codex 대화에서 요청합니다.
+플러그인을 등록했다면 새 Codex 대화에서 플러그인 이름까지 포함해 요청합니다.
 
 ```text
-$codex-hud-install 사용자 전체에 HUD를 설치하고 codex 실행 시 자동으로 켜지도록 설정해줘.
+$codex-hud:codex-hud-install 사용자 전체에 HUD를 설치하고 셸 자동 실행을 설정해줘.
 ```
 
 ```text
-$codex-hud-install 현재 프로젝트에만 HUD를 설치하고 자동 실행을 설정해줘.
+$codex-hud:codex-hud-install 현재 프로젝트에만 HUD를 설치하고 자동 실행을 설정해줘.
 ```
 
 ```text
-$codex-hud-install HUD가 정상 작동하는지 확인해줘.
+$codex-hud:codex-hud-install HUD가 정상 작동하는지 확인해줘.
 ```
 
+단독 스킬로 등록했다면 같은 요청에 `$codex-hud-install`을 사용합니다.
 처음 설치할 때 적용 범위가 정해지지 않았다면 스킬이 사용자 전체와 현재
 프로젝트 중 하나를 선택하도록 묻습니다. 이미 지정한 범위는 다시 묻지 않습니다.
 자동 실행 없이 설치하려면 요청에 “자동 실행 없이”를 덧붙입니다.
@@ -51,7 +52,7 @@ codex plugin add codex-hud@codex-hud
 저장소 루트의 `.agents/plugins/marketplace.json`이 이 플러그인의
 `plugins/codex-hud` 경로를 가리킵니다. `codex-hud@codex-hud`의 앞부분은
 플러그인 이름, 뒷부분은 마켓플레이스 이름입니다. 새로 등록할 때 `--ref main`을 쓰면
-이후 변경을 따라갑니다. 0.9.1에 고정하려면 첫 명령에서 `--ref v0.9.1`을 쓰세요.
+이후 변경을 따라갑니다. 0.9.2에 고정하려면 첫 명령에서 `--ref v0.9.2`를 쓰세요.
 `main`을 추적하는 기존 설치의 갱신 명령은 다음과 같습니다.
 
 ```bash
@@ -88,6 +89,12 @@ codex plugin add codex-hud@codex-hud
 
 ```text
 Use $skill-installer to install https://github.com/whchoi98/my-codex-hud/tree/main/plugins/codex-hud/skills/codex-hud-install into ~/.agents/skills
+```
+
+등록한 뒤 새 Codex 대화에서 HUD 설치를 요청합니다.
+
+```text
+$codex-hud-install 사용자 전체에 HUD를 설치하고 셸 자동 실행을 설정해줘.
 ```
 
 `scripts/`, `assets/`, `agents/`를 포함한 전체 폴더가 필요합니다.
@@ -146,14 +153,14 @@ Node 헤더도 필요합니다. 설치 도구는 네이티브 빌드 출력을 �
 
 ## 다른 환경으로 옮기기
 
-[v0.9.1 릴리스](https://github.com/whchoi98/my-codex-hud/releases/tag/v0.9.1)에서
+[v0.9.2 릴리스](https://github.com/whchoi98/my-codex-hud/releases/tag/v0.9.2)에서
 필요한 ZIP이나 npm TGZ를 내려받을 수 있습니다. 같은 릴리스의 `SHA256SUMS.txt`로 받은 파일을 확인하세요.
 
-`codex-hud-plugin-0.9.1.zip`에는 `.codex-plugin/plugin.json`과 설치 스킬,
+`codex-hud-plugin-0.9.2.zip`에는 `.codex-plugin/plugin.json`과 설치 스킬,
 실행 패키지가 들어 있습니다. Codex 플러그인 가져오기 기능 또는 사용 중인
 로컬 마켓플레이스에 등록할 수 있습니다. 이 플러그인의 식별자는 `codex-hud`입니다.
 
-스킬만 사용하려면 `codex-hud-install-0.9.1.zip`을 풀고
+스킬만 사용하려면 `codex-hud-install-0.9.2.zip`을 풀고
 `codex-hud-install` 폴더 안에서 아래 중 원하는 범위를 선택합니다.
 미리 보려면 `--dry-run`을 추가합니다.
 
@@ -163,8 +170,8 @@ python3 scripts/install-skill.py --scope project --project-dir /path/to/project
 ```
 
 이 단계는 Python 3.9 이상으로 동봉 패키지를 검증하고 스킬 폴더 전체를 복사합니다.
-HUD 실행 파일과 셸 설정은 아직 설치하지 않습니다. 등록한 스킬에 위의 설치 요청을
-보내면 해당 범위에 HUD를 설치합니다. `--project-dir`을 생략하면 실행한 디렉터리가
+HUD 실행 파일과 셸 설정은 아직 설치하지 않습니다. 새 Codex 대화에서 `$codex-hud-install`로
+원하는 범위에 HUD 설치를 요청하세요. `--project-dir`을 생략하면 실행한 디렉터리가
 프로젝트이므로, 압축을 푼 폴더에서 실행할 때는 대상 프로젝트를 명시하세요.
 `SKILL.md`만 복사하면 설치 스크립트와 HUD 패키지가 빠집니다.
 
@@ -305,7 +312,7 @@ Inline 선택 모드에서는 위·아래 방향키로 출력 기록을 탐색�
 파일은 별도이므로 새 Codex 대화에서 다음과 같이 요청합니다.
 
 ```text
-$codex-hud-install 기존 설치 범위·경로·언어·자동 실행 설정을 유지하면서 HUD를 업데이트해줘.
+$codex-hud:codex-hud-install 기존 설치 범위·경로·언어·자동 실행 설정을 유지하면서 HUD를 업데이트해줘.
 ```
 
 직접 실행할 때는 최신 스킬의 절대 경로와 기존 설치 prefix를 사용합니다.

@@ -1,6 +1,6 @@
 {
   "name": "codex-hud",
-  "version": "0.9.1",
+  "version": "0.9.2",
   "description": "Inspect, install, and update the bundled Codex terminal HUD while preserving user/project scope and shell settings.",
   "author": {
     "name": "Codex HUD contributors"
@@ -16,10 +16,10 @@
     "category": "Productivity",
     "capabilities": ["Read", "Write"],
     "defaultPrompt": [
-      "$codex-hud-install HUD를 설치하고 codex 실행 시 자동으로 켜지도록 설정해줘.",
-      "$codex-hud-install 현재 프로젝트에만 HUD를 설치하고 자동 실행을 설정해줘.",
-      "$codex-hud-install 기존 설치 범위와 설정을 유지하면서 HUD를 업데이트해줘.",
-      "$codex-hud-install 설치된 HUD의 상태를 점검해줘."
+      "$codex-hud:codex-hud-install HUD를 설치하고 codex 실행 시 자동으로 켜지도록 설정해줘.",
+      "$codex-hud:codex-hud-install 현재 프로젝트에만 HUD를 설치하고 자동 실행을 설정해줘.",
+      "$codex-hud:codex-hud-install 기존 설치 범위와 설정을 유지하면서 HUD를 업데이트해줘.",
+      "$codex-hud:codex-hud-install 설치된 HUD의 상태를 점검해줘."
     ]
   }
 }

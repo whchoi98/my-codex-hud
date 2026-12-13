@@ -10,6 +10,14 @@
 
 아직 기록된 변경 사항이 없습니다.
 
+## [0.9.2] - 2026-12-13
+
+[릴리스 노트·다운로드](https://github.com/whchoi98/my-codex-hud/releases/tag/v0.9.2)
+
+### 수정
+
+- 설치 안내와 플러그인의 추천 요청 문구에서 스킬 호출명을 바로잡았습니다. 플러그인으로 등록한 경우 `$codex-hud:codex-hud-install`, 단독 스킬로 등록한 경우 `$codex-hud-install`을 사용합니다.
+
 ## [0.9.1] - 2026-12-07
 
 [릴리스 노트·다운로드](https://github.com/whchoi98/my-codex-hud/releases/tag/v0.9.1)
@@ -185,6 +193,7 @@
 - 별도 터미널 모니터링과 tmux에서 Codex와 HUD를 함께 실행하는 방식을 지원합니다.
 - 전체·간단·최소 표시 모드, 한글·영문, 색상·ASCII와 너비 설정을 제공합니다.
 
-[Unreleased]: https://github.com/whchoi98/my-codex-hud/compare/v0.9.1...HEAD
+[Unreleased]: https://github.com/whchoi98/my-codex-hud/compare/v0.9.2...HEAD
+[0.9.2]: https://github.com/whchoi98/my-codex-hud/compare/v0.9.1...v0.9.2
 [0.9.1]: https://github.com/whchoi98/my-codex-hud/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/whchoi98/my-codex-hud/compare/26e8fffe0b2f353104ca6011a26385b4a6657a29...v0.9.0
